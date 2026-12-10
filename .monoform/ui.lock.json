@@ -6,9 +6,9 @@
     "Icon.tsx": "238c7faba09f1ce76dde581eac14f4dafec0323622e4057187733d0e0562de56",
     "Segmented.css": "1a722420160d6fcbd3709156944e6404630c0c1a3d010dee1ab6b8566c7b28d3",
     "Segmented.tsx": "77cf999c7c69e36ed1c10ca71a580bc25b78fe0f00ac4375539c5284ad5c72b1",
-    "Stepped.css": "7238d6ebe2a2b5ed4f6dd231e9cbbc7b57ccbef24c758eecf034d44b9d849519",
-    "Stepped.tsx": "1cc6d9b66cd431b5795ef00188867b2d2449c36a8c917ec604321b7790815666",
+    "TerminalStep.css": "b2d9fffe4ecac6711c2646d291bcee51817cafd06c36de96fc5f5d04763e3e3e",
+    "TerminalStep.tsx": "3052ae6e5d007e56e25e3418e48bc9ee6db35fdd5eb45471e35ebf6b0abfa8e9",
     "icons.ts": "4f4118d39710d796556371c9de8c382fe6c0931d9060ef8ce3b1e6fede3b69f1",
-    "index.ts": "7ecd461b1010d56f56206ec2e62fdc9395465b13790506adf0c5a91cf29128fa"
+    "index.ts": "7787facc0a1d78f2e55b60ec6708310b3834753edea7958fb664b5b80871c914"
   }
 }
