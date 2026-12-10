@@ -8,9 +8,7 @@
 
 ## 1. Color
 
-- Monoform has **no official palette**. Each app owns its colours. Every app theme fills the same role names: `bg`, `header`, `surface`, `border`, `text-primary`, `text-secondary`, `text-disabled`, `accent`, `on-accent`, `warn`, `error`, `overlay`. Resolve `color.{mode}.<role>` from the active app theme (`tokens.json` → `color.themes`)
-- `header` is its own role for the header, the menu, and full-page surfaces such as the playlist and the editor. In ZKR-Countr dark it is a lighter panel than the home `bg`. Cards stay `surface`. In light mode it is the current light ground (the same value as `bg` where the header already uses the page colour), so light mode does not shift. Themes with no separate chrome set `header` equal to `bg`
-- An app whose header already uses another role keeps using that role. CMD-Note's header uses `surface`
+- Monoform has a **colour palette** (`tokens/color.palette.tokens.json`): every colour the apps use, in groups (grey, purple, red, green, amber), named group and hex such as `grey-7A7670`. A theme may use only palette colours, and a new colour is added to the palette first. Each app chooses which palette colours fill its roles, and one colour can fill different roles in different apps. Every app theme fills the same role names: `bg`, `surface`, `border`, `text-primary`, `text-secondary`, `text-disabled`, `accent`, `on-accent`, `warn`, `error`, `overlay`. Resolve `color.{mode}.<role>` from the active app theme (`tokens.json` → `color.themes`)
 - Never hard-code a hex in a component. Reference the role
 - `accent`, `warn`, `error` are optional per app. No accent → the focus ring uses `text-primary`. Buttons do not read `accent` (see Button)
 - Contrast has no tiers and no tool. It is judged by eye as each app is made.
@@ -185,21 +183,21 @@ Part of the spec, not an extra. Use the native element first (`<button>`, `<dial
 
 ## 6b. Motion
 
-Stepped motion: every animation is a sequence of hard jumps, never a curve. Two families.
+Stepped motion: every animation is a sequence of hard jumps, never a curve. One type, **Terminal Step**, with three configurations: **In** (appear), **Out** (leave: permanent or large things) and **Pop** (leave: small or transient things, called Terminal Pop).
 
-**Stepped In** — how things appear. The decorative background layer grows through four stages (width 2 / 28 / 55 / 82 / 100%, height 6 / 25 / 50 / 78 / 100%), each one a hard jump (`steps(1, end)` between keyframes). Text and hit areas stay at their final size. Then the text appears in one step (at 200ms, 40ms long), then each action pops in (scale 0.5 → 1, 40ms, `steps(2, end)`, first at 220ms, second at 280ms). These sequence times are absolute and the same everywhere: they do not scale with the duration. A 1px outline at 50% shows while growing.
+**Terminal Step In** — how things appear. The decorative background layer grows through four stages (width 2 / 28 / 55 / 82 / 100%, height 6 / 25 / 50 / 78 / 100%), each one a hard jump (`steps(1, end)` between keyframes). Text and hit areas stay at their final size. Then the text appears in one step (at 200ms, 40ms long), then each action pops in (scale 0.5 → 1, 40ms, `steps(2, end)`, first at 220ms, second at 280ms). These sequence times are absolute and the same everywhere: they do not scale with the duration. A 1px outline at 50% shows while growing.
 
-Stepped In and Out take two variables:
-- **Direction** — where it grows from: `center`, `top`, `bottom`, `left`, `right` or `top-right` (sets `transform-origin` to 50% 50%, 50% 0, 50% 100%, 0 50%, 100% 50%, 100% 0). The command bar is `bottom`. Stepped Out shrinks back to the same point
+Terminal Step In and Out take two variables:
+- **Direction** — where it grows from: `center`, `top`, `bottom`, `left`, `right` or `top-right` (sets `transform-origin` to 50% 50%, 50% 0, 50% 100%, 0 50%, 100% 50%, 100% 0). The command bar is `bottom`. Terminal Step Out shrinks back to the same point
 - **Speed** — chosen by the object's size, never by hand: `l` 220ms or `s` 130ms (below)
 
-**Stepped Out** — Stepped In played backwards over the same duration. Text and actions hide at once, then the layer shrinks and the last frame is hidden (`opacity: 0; visibility: hidden`), so no stub is left on screen. Use it for **permanent or large** things: the command bar, Focus mode, side panels.
+**Terminal Step Out** — Terminal Step In played backwards over the same duration. Text and actions hide at once, then the layer shrinks and the last frame is hidden (`opacity: 0; visibility: hidden`), so no stub is left on screen. Use it for **permanent or large** things: the command bar, Focus mode, side panels.
 
 **Terminal Pop** — how things are dismissed or deleted. Swell in two steps (40ms), hold one bigger frame (65ms), then gone: 105ms total. Use it for **small and transient** things: modal, note, message bar, toast, cell. The growth is `min(0.18, 0.5rem ÷ longest side)`: a cell swells to 1.18, a 15rem modal grows about 0.5rem in total. Clearing many items cascades them over a random 0–120ms.
 
 - **Speed follows size:** `l` = 220ms for surfaces spanning the full width or height of the screen (command bar, Focus mode, bead ring); `s` = 130ms for everything else (cells, buttons, dialogs, panels, bars, rows)
-- **In code:** `Stepped` and `SteppedAction` from `@monoform/ui` (props: `open`, `speed`, `direction`, `exit` = `out` or `pop`). Use them instead of writing keyframes
-- **Entrances play, exits depend on the thing:** permanent or large → Stepped Out, small or transient → Terminal Pop
+- **In code:** `TerminalStep` and `TerminalStepAction` from `@monoform/ui` (props: `open`, `speed`, `direction`, `exit` = `out` or `pop`). Use them instead of writing keyframes
+- **Entrances play, exits depend on the thing:** permanent or large → Terminal Step Out, small or transient → Terminal Pop
 - **Beads (ZKR-Countr):** 9° per count, stepped over `l` with `steps(3, end)`. No smooth rotation
 - **No easing keywords.** `ease`, `ease-in`, `ease-out`, `ease-in-out` are banned. Hover, press and colour changes have no transition
 - **Animate only** `transform`, `clip-path`, `opacity`, `visibility`. Never width, height, margin, padding or position. Layout and hit targets are always at final size
@@ -255,7 +253,7 @@ Before outputting any UI, verify:
 - [ ] no gradients, no shadows or glows, no decorative elements
 - [ ] mobile-first layout
 - [ ] accessible names, keyboard focus order, visible focus, 2.75rem tap targets (section 6a)
-- [ ] motion: stepped only, no easing keywords, Stepped In/Out or Terminal Pop, reduced motion handled (section 6b)
+- [ ] motion: stepped only, no easing keywords, Terminal Step In/Out or Terminal Pop, reduced motion handled (section 6b)
 - [ ] icons come from the Monoform set at whole-pixel scale; no outside icons or text glyphs (section 6, Icons)
 - [ ] one job per screen
 - [ ] `node tools/check scan <app>` reports nothing over baseline (docs/checker.md)
