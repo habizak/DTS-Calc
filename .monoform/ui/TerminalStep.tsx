@@ -1,22 +1,22 @@
 import { type ReactNode, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import './Stepped.css'
+import './TerminalStep.css'
 
-/** Where the layer grows from. The command bar is bottom. Stepped Out shrinks back to the same point. */
-export type SteppedDirection = 'center' | 'top' | 'bottom' | 'left' | 'right' | 'top-right'
+/** Where the layer grows from. The command bar is bottom. Terminal Step Out shrinks back to the same point. */
+export type TerminalStepDirection = 'center' | 'top' | 'bottom' | 'left' | 'right' | 'top-right'
 /** Speed follows the size of the thing: l (220ms) for surfaces across the full width or height of the screen, s (130ms) for everything else. */
-export type SteppedSpeed = 's' | 'l'
+export type TerminalStepSpeed = 's' | 'l'
 /** How it leaves. out: permanent or large things (command bar, Focus mode, side panels). pop: small or transient things (modal, note, toast, cell). */
-export type SteppedExit = 'out' | 'pop'
+export type TerminalStepExit = 'out' | 'pop'
 
-export interface SteppedProps {
-  /** true: Stepped In. false: Stepped Out or Terminal Pop, then nothing is left on screen. */
+export interface TerminalStepProps {
+  /** true: Terminal Step In. false: Terminal Step Out or Terminal Pop, then nothing is left on screen. */
   open: boolean
-  speed?: SteppedSpeed
-  direction?: SteppedDirection
-  exit?: SteppedExit
+  speed?: TerminalStepSpeed
+  direction?: TerminalStepDirection
+  exit?: TerminalStepExit
   /** Called once the exit has finished and the panel is hidden. */
   onClosed?: () => void
-  /** The content: text, and SteppedAction wrappers around the actions. It always sits at its final size. */
+  /** The content: text, and TerminalStepAction wrappers around the actions. It always sits at its final size. */
   children: ReactNode
   /** For layout only (width, height, margin). */
   className?: string
@@ -24,7 +24,7 @@ export interface SteppedProps {
 
 type State = 'closed' | 'in' | 'open' | 'out' | 'pop'
 
-const SPEED_MS: Record<SteppedSpeed, number> = { s: 130, l: 220 }
+const SPEED_MS: Record<TerminalStepSpeed, number> = { s: 130, l: 220 }
 const IN_SEQUENCE_MS = 320 // the last action finishes popping in at 280 + 40ms
 const POP_MS = 105
 // Terminal Pop swells by min(0.18, 0.5rem / longest side), so a cell grows to 1.18 and a 15rem modal about 0.5rem in all.
@@ -37,10 +37,10 @@ const reduced = () => typeof window !== 'undefined' && typeof window.matchMedia 
 const cx = (...parts: Array<string | false | undefined>) => parts.filter(Boolean).join(' ')
 
 /**
- * A panel that appears with Stepped In and leaves with Stepped Out or Terminal Pop. Plays when `open` changes, not on first paint.
+ * A panel that appears with Terminal Step In and leaves with Terminal Step Out or Terminal Pop. Plays when `open` changes, not on first paint.
  * A press or keystroke while it is appearing finishes the entrance at once. With reduced motion it goes straight to the resting state.
  */
-export function Stepped({ open, speed = 's', direction = 'center', exit = 'out', onClosed, children, className }: SteppedProps) {
+export function TerminalStep({ open, speed = 's', direction = 'center', exit = 'out', onClosed, children, className }: TerminalStepProps) {
   const [state, setState] = useState<State>(open ? 'open' : 'closed')
   const root = useRef<HTMLDivElement>(null)
   const previous = useRef(open)
@@ -49,7 +49,7 @@ export function Stepped({ open, speed = 's', direction = 'center', exit = 'out',
 
   // Terminal Pop needs the size of the panel before it plays.
   useLayoutEffect(() => {
-    if (state === 'pop' && root.current) root.current.style.setProperty('--mf-stepped-pe', String(popGrowth(root.current)))
+    if (state === 'pop' && root.current) root.current.style.setProperty('--mf-terminal-step-pe', String(popGrowth(root.current)))
   }, [state])
 
   useEffect(() => {
@@ -82,17 +82,17 @@ export function Stepped({ open, speed = 's', direction = 'center', exit = 'out',
     <div
       ref={root}
       data-state={state}
-      className={cx('mf-stepped', `mf-stepped--${speed}`, `mf-stepped--${direction}`, className)}
+      className={cx('mf-terminal-step', `mf-terminal-step--${speed}`, `mf-terminal-step--${direction}`, className)}
       onPointerDownCapture={finishEntrance}
       onKeyDownCapture={finishEntrance}
     >
-      <div className="mf-stepped__bg" aria-hidden="true" />
-      <div className="mf-stepped__content">{children}</div>
+      <div className="mf-terminal-step__bg" aria-hidden="true" />
+      <div className="mf-terminal-step__content">{children}</div>
     </div>
   )
 }
 
-/** An action inside a Stepped panel. It pops in after the text: the first at 220ms, the second at 280ms. */
-export function SteppedAction({ order = 1, children }: { order?: 1 | 2; children: ReactNode }) {
-  return <span className={`mf-stepped__action mf-stepped__action--${order}`}>{children}</span>
+/** An action inside a TerminalStep panel. It pops in after the text: the first at 220ms, the second at 280ms. */
+export function TerminalStepAction({ order = 1, children }: { order?: 1 | 2; children: ReactNode }) {
+  return <span className={`mf-terminal-step__action mf-terminal-step__action--${order}`}>{children}</span>
 }
