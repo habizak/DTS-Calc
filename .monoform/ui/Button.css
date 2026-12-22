@@ -7,8 +7,7 @@
      --mf-button-primary-fg      label on a primary button         (default: bg)
      --mf-button-fg              label of secondary and ghost      (default: text-primary)
      --mf-button-border-color    border of a secondary button      (default: border)
-     --mf-button-hover-bg        hover fill, secondary and ghost   (default: surface)
-     --mf-button-focus-color     focus ring                        (default: accent if the app has one, else text-primary) */
+     --mf-button-hover-bg        hover fill, secondary and ghost   (default: surface) */
 .mf-button {
   --mf-button-h: var(--control-m);
   --mf-button-px: var(--space-4);
@@ -83,7 +82,5 @@
 .mf-button__icon > svg { display: block; width: 100%; height: 100%; }
 
 .mf-button:disabled { opacity: 0.4; cursor: default; }
-.mf-button:focus-visible {
-  outline: 1px solid var(--mf-button-focus-color, var(--color-accent, var(--color-text-primary)));
-  outline-offset: var(--space-0-5);
-}
+/* No focus indicator (agent/rules.md section 6a). */
+.mf-button:focus-visible { outline: none; }
