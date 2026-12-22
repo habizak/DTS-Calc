@@ -63,14 +63,6 @@ button {
     color: inherit;
 }
 
-/* No focus indicator anywhere, by product decision. This departs from Monoform 6a and WCAG 2.4.7:
-   keyboard users cannot see which control has focus. !important beats the Monoform component rings. */
-*:focus,
-*:focus-visible,
-.mf-segmented__input:focus-visible + .mf-segmented__text {
-    outline: none !important;
-}
-
 * {
     -webkit-tap-highlight-color: transparent;
 }
