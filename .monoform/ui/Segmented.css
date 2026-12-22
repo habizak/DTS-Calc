@@ -71,12 +71,6 @@
   background: var(--color-text-primary);
   color: var(--color-bg);
 }
-/* The focus ring is drawn inside the segment, so it shows on both selected and unselected segments. */
-.mf-segmented__input:focus-visible + .mf-segmented__text {
-  outline: 1px solid currentColor;
-  outline-offset: -0.25rem;
-}
-
 .mf-segmented--disabled { opacity: 0.4; }
 .mf-segmented--disabled .mf-segmented__segment,
 .mf-segmented--disabled .mf-segmented__input { cursor: default; }

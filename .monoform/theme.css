@@ -48,3 +48,9 @@
   --motion-l: 220ms;
   font-synthesis: none;
 }
+
+/* No focus indicator in any app (rules.md section 6a). !important so it also beats a ring set in the app's own CSS. */
+*:focus,
+*:focus-visible {
+  outline: none !important;
+}
