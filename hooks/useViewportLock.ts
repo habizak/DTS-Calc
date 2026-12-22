@@ -2,7 +2,6 @@
 
 import { type RefObject, useEffect } from 'react'
 
-const FRAME_HEIGHT_PX = 852
 const KEYBOARD_THRESHOLD_PX = 140
 
 function isEditableField(target: Element | null): target is HTMLInputElement | HTMLTextAreaElement {
@@ -12,7 +11,7 @@ function isEditableField(target: Element | null): target is HTMLInputElement | H
 /**
  * Keep the locked app inside the visible viewport when the keyboard opens.
  * The document itself stays fixed; only .ctds-scroll moves.
- * Ported unchanged from js/viewport-lock.js, with the listeners removed on unmount.
+ * Ported from js/viewport-lock.js, with the listeners removed on unmount.
  */
 export function useViewportLock(appRef: RefObject<HTMLElement | null>): void {
   useEffect(() => {
@@ -38,7 +37,7 @@ export function useViewportLock(appRef: RefObject<HTMLElement | null>): void {
         return
       }
 
-      const height = Math.min(Math.round(viewport.height), FRAME_HEIGHT_PX)
+      const height = Math.round(viewport.height)
       app.style.height = `${height}px`
       app.style.maxHeight = `${height}px`
       app.style.transform = offsetTop > 1 ? `translate3d(0, ${Math.round(offsetTop)}px, 0)` : ''

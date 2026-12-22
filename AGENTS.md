@@ -25,6 +25,7 @@ Layering: `lib/pure/*` has no side effects and holds all calculator rules; the s
 
 /DTS-Calc follows Monoform. Read `.monoform/rules.md` before changing UI. Colours, type scale, spacing and motion durations are the CSS variables in `.monoform/theme.css`; use the variables, never a literal.
 
+- One deliberate exception: the app shows no focus indicator (`app/globals.css`), although Monoform requires one. Do not add it back
 - `.monoform/` is generated. Do not edit it by hand: change the design system repo and merge the sync PR it opens
 - `.monoform/baseline.json` is this app's list of known rule breaks. It may only shrink. Check with `node <design-system>/tools/check scan . --name dts-calc`
 - `.monoform/size-budget.json` is this app's first-load JavaScript budget (gzip KB). Check with `node .monoform/tools/size.mjs .` after a build. Raise it only on purpose, in a PR, with a reason
