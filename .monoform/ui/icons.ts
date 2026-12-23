@@ -21,6 +21,7 @@ export const ICON_PATHS = {
   minus: 'M2 5h7v1h-7z',
   moon: 'M3 1h2v1h-2zM2 2h1v1h-1zM5 2h1v1h-1zM1 3h1v1h-1zM5 3h1v1h-1zM1 4h1v1h-1zM5 4h1v1h-1zM1 5h1v1h-1zM6 5h1v1h-1zM1 6h1v1h-1zM7 6h1v1h-1zM1 7h1v1h-1zM8 7h2v1h-2zM2 8h1v1h-1zM8 8h1v1h-1zM3 9h5v1h-5z',
   muted: 'M5 2h1v1h-1zM4 3h2v1h-2zM1 4h5v1h-5zM7 4h1v1h-1zM9 4h1v1h-1zM1 5h5v1h-5zM8 5h1v1h-1zM1 6h5v1h-5zM7 6h1v1h-1zM9 6h1v1h-1zM4 7h2v1h-2zM5 8h1v1h-1z',
+  play: 'M3 1h1v1h-1zM3 2h2v1h-2zM3 3h3v1h-3zM3 4h4v1h-4zM3 5h5v1h-5zM3 6h4v1h-4zM3 7h3v1h-3zM3 8h2v1h-2zM3 9h1v1h-1z',
   playlist: 'M1 2h9v1h-9zM7 4h1v1h-1zM1 5h5v1h-5zM7 5h2v1h-2zM7 6h1v1h-1zM1 8h5v1h-5z',
   plus: 'M5 2h1v1h-1zM5 3h1v1h-1zM5 4h1v1h-1zM2 5h7v1h-7zM5 6h1v1h-1zM5 7h1v1h-1zM5 8h1v1h-1z',
   redo: 'M7 1h1v1h-1zM8 2h1v1h-1zM2 3h8v1h-8zM1 4h1v1h-1zM8 4h1v1h-1zM1 5h1v1h-1zM7 5h1v1h-1zM1 6h1v1h-1zM1 7h1v1h-1zM2 8h1v1h-1zM3 9h4v1h-4z',

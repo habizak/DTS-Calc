@@ -1,4 +1,4 @@
-/* Monoform stepped motion. Spec: agent/rules.md section 6b. Every animation is a sequence of hard jumps, never a curve.
+/* MONOFORM stepped motion. Spec: agent/rules.md section 6b. Every animation is a sequence of hard jumps, never a curve.
    Terminal Step In (appear), Terminal Step Out (permanent or large things leave) and Terminal Pop (small, transient things are dismissed).
    Only transform, opacity and visibility are animated. Layout and hit areas are always at their final size.
    Durations come from --motion-s (130ms) and --motion-l (220ms). The sequence times (text at 200ms, actions at 220 and 280ms)
@@ -18,15 +18,20 @@
 .mf-terminal-step--bottom { --mf-terminal-step-origin: 50% 100%; }
 .mf-terminal-step--left { --mf-terminal-step-origin: 0 50%; }
 .mf-terminal-step--right { --mf-terminal-step-origin: 100% 50%; }
+.mf-terminal-step--top-left { --mf-terminal-step-origin: 0 0; }
 .mf-terminal-step--top-right { --mf-terminal-step-origin: 100% 0; }
+.mf-terminal-step--bottom-left { --mf-terminal-step-origin: 0 100%; }
+.mf-terminal-step--bottom-right { --mf-terminal-step-origin: 100% 100%; }
 
-/* The background layer is the thing that grows. The content sits above it at its final size. */
+/* The background layer is the thing that grows. The content sits above it at its final size.
+   Its 1px frame is decoration, not a focus ring (the layer is never focused). For a frameless panel set
+   --mf-terminal-step-frame: 0 on the step, rather than outline: none, which the checker reads as a removed focus ring. */
 .mf-terminal-step__bg {
   position: absolute;
   inset: 0;
   z-index: 0;
   background: var(--color-surface);
-  outline: 1px solid var(--color-border);
+  outline: var(--mf-terminal-step-frame, 1px) solid var(--color-border);
   transform-origin: var(--mf-terminal-step-origin);
 }
 .mf-terminal-step__content {

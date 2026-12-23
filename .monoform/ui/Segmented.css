@@ -1,6 +1,6 @@
-/* Monoform Segmented control. Spec: agent/rules.md "Segmented control". Pick exactly one of 2 to 5 text options,
+/* MONOFORM Segmented control. Spec: agent/rules.md "Segmented control". Pick exactly one of 2 to 5 text options,
    all visible, effect immediate. Native radio inputs sharing one name. Selected is a text-primary fill with a bg label,
-   so it works with no accent. Only Monoform variables are used here. */
+   so it works with no accent. Only MONOFORM variables are used here. */
 .mf-segmented {
   --mf-segmented-h: var(--control-m);
   --mf-segmented-px: var(--space-4);

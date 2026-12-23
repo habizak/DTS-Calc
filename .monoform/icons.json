@@ -85,6 +85,10 @@
       "class": "object",
       "function": "Sound off"
     },
+    "play": {
+      "class": "object",
+      "function": "Play / run"
+    },
     "playlist": {
       "class": "object",
       "function": "Playlist / list of tracks"

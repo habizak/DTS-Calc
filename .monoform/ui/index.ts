@@ -1,4 +1,4 @@
-// The Monoform shared components. Apps import from '@monoform/ui'. Do not edit the copy in .monoform/ui: change the design system.
+// The MONOFORM shared components. Apps import from '@monoform/ui'. Do not edit the copy in .monoform/ui: change the design system.
 export { Button, IconButton } from './Button'
 export type { ButtonProps, IconButtonProps, ButtonSize, ButtonVariant } from './Button'
 export { Segmented } from './Segmented'
