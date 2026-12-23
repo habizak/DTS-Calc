@@ -47,7 +47,7 @@ Record a finding in `docs/findings.md` (design system repo) when a rule was brok
 
 ## 1. Color
 
-- [COL-1 must] Monoform has a **colour palette** (`tokens/color.palette.tokens.json`): every colour the apps use, in groups (grey, purple, red, green, amber), named group and hex such as `grey-7A7670`. A theme may use only palette colours, and a new colour is added to the palette first. Each app chooses which palette colours fill its roles, and one colour can fill different roles in different apps. Every app theme fills the same role names: `bg`, `surface`, `border`, `text-primary`, `text-secondary`, `text-disabled`, `accent`, `on-accent`, `warn`, `error`, `overlay`. Resolve `color.{mode}.<role>` from the active app theme (`tokens.json` → `color.themes`)
+- [COL-1 must] MONOFORM has a **colour palette** (`tokens/color.palette.tokens.json`): every colour the apps use, in groups (grey, purple, red, green, amber), named group and hex such as `grey-7A7670`. A theme may use only palette colours, and a new colour is added to the palette first. Each app chooses which palette colours fill its roles, and one colour can fill different roles in different apps. Every app theme fills the same role names: `bg`, `surface`, `border`, `text-primary`, `text-secondary`, `text-disabled`, `accent`, `on-accent`, `warn`, `error`, `overlay`. Resolve `color.{mode}.<role>` from the active app theme (`tokens.json` → `color.themes`)
 - [COL-2 must] Never hard-code a hex in a component. Reference the role
 - [COL-3 must] `accent`, `warn`, `error` are optional per app. Buttons do not read `accent` (see Button)
 - [COL-4 must] Contrast has no tiers and no tool. It is judged by eye as each app is made.
@@ -111,6 +111,17 @@ Record a finding in `docs/findings.md` (design system repo) when a rule was brok
 
 ## 6. Components
 
+### Which component
+Read this before building any control. If no row fits, ask; do not write your own component (`BTN-3`, `SEG-12`, `MOT-8`). This table points to rules and adds none of its own. Cite the rule, not the table.
+
+| Component | Use for | Not for → use instead |
+|---|---|---|
+| `Button` | An action with a text label: save, create, delete, submit (`BTN-4`). One `primary` per view (`BTN-1`) | Going to another page → a link (`<a>`) (`BTN-9`). Picking one of 2–5 options → `Segmented` (`SEG-1`). An icon with no label → `IconButton`, only for the icon-only list; any other icon needs a label or a caption (`BTN-5`) |
+| `IconButton` | An action shown by an icon alone, only for the icons in the icon-only list (`BTN-5`). A toggle is one button that swaps its icon and `aria-label` (`BTN-5`) | Any other icon → `Button` with `icon` and a label, or a caption (`BTN-4`, `BTN-5`). Two buttons for one on/off state → one toggle (`BTN-5`) |
+| `Segmented` | Picking exactly one of 2–5 short text options, all visible, applied at once (`SEG-1`, `SEG-3`). None selected is allowed (`SEG-6`) | On/off → a toggle button (`SEG-1`). More than 5 options → a select or list (`SEG-1`). Switching a whole screen or panel → tabs (`SEG-11`). Navigation → links in a `<nav>` (`SEG-1`, `BTN-9`, `NAV-5`) |
+| `TerminalStep` | A panel, bar, dialog, toast, row or cell appearing or leaving (`MOT-5`, `MOT-6`, `MOT-9`). Wrap each action inside in `TerminalStepAction` (`MOT-16`). `exit="out"` for permanent or large things, `exit="pop"` for small or transient ones (`MOT-8`, `MOT-9`) | Hover, press or colour change → no transition (`MOT-11`). Changing size or position → do not animate it (`MOT-12`). Your own keyframes → never (`MOT-8`) |
+| `Icon` | Drawing any icon from the MONOFORM set (`ICN-1`, `ICN-7`) | Logos and brand marks → their own file (`ICN-6`). A missing icon → ask for it to be added to the set (`ICN-2`) |
+
 ### Button
 A button is **style × size × content**. Pick one of each.
 
@@ -134,6 +145,7 @@ A button is **style × size × content**. Pick one of each.
 - [BTN-6 must] **Border** 1px. **Disabled:** opacity 0.4, no pointer cursor. **Focus:** no indicator (`A11Y-4`). No shadow, no gradient.
 - [BTN-7 must] Accessibility: native `<button>`; `aria-label` on icon-only; caption linked with `<label for>`; disabled uses the `disabled` attribute.
 - [BTN-8 should] Labels: verb-first → `Create Note` not `Note Creation`. Press and enter animation belong to the motion section.
+- [BTN-9 should] A button does an action. Going to another page is a link (`<a>`), not a button.
 
 ### Segmented control
 [SEG-1 must] Pick exactly one of 2–5 options, all visible, effect immediate. Not for on/off (toggle button), not for navigation, not for more than 5 options (use a select or list).
@@ -193,7 +205,7 @@ A button is **style × size × content**. Pick one of each.
 - [NAV-5 must] `<nav>` with an accessible name; current item marked `aria-current`
 
 ### Icons
-- [ICN-1 must] Set: `icons/` (30 icons, 11×11 pixel grid). Source of truth is `icons/icons.json`; use `.monoform/icons/sprite.svg` (`<use href="…#mo-icon-<name>">`) or `.monoform/icons/svg/<name>.svg`. Names and functions are in `agent/icons.json`
+- [ICN-1 must] Set: `icons/` (31 icons, 11×11 pixel grid). Source of truth is `icons/icons.json`; use `.monoform/icons/sprite.svg` (`<use href="…#mo-icon-<name>">`) or `.monoform/icons/svg/<name>.svg`. Names and functions are in `agent/icons.json`
 - [ICN-2 must] Never draw, import or substitute an icon: no Lucide, Heroicons, emoji or text glyphs (↺ ↥ ✕) as icons. Need one that is missing → ask for it to be added to the set
 - [ICN-3 must] Grid: 11×11, `fill: currentColor`, `shape-rendering: crispEdges`, no stroke, no `preserveAspectRatio="none"`. Default render is 2px per cell (22px = 1.375rem). Only whole-pixel cells: 1, 2 or 3px per cell (11, 22, 33px). Never fractional scale
 - [ICN-4 must] Colour is the text role of the context (`text-primary`, `text-secondary`, `text-disabled`; `on-accent` on accent fills). Icons never take their own colour
@@ -227,7 +239,7 @@ A button is **style × size × content**. Pick one of each.
 [MOT-2 must] **Terminal Step In** — how things appear. The decorative background layer grows through four stages (width 2 / 28 / 55 / 82 / 100%, height 6 / 25 / 50 / 78 / 100%), each one a hard jump (`steps(1, end)` between keyframes). Text and hit areas stay at their final size. Then the text appears in one step (at 200ms, 40ms long), then each action pops in (scale 0.5 → 1, 40ms, `steps(2, end)`, first at 220ms, second at 280ms). These sequence times are absolute and the same everywhere: they do not scale with the duration. A 1px outline at 50% shows while growing.
 
 Terminal Step In and Out take two variables:
-- [MOT-3 must] **Direction** — where it grows from: `center`, `top`, `bottom`, `left`, `right` or `top-right` (sets `transform-origin` to 50% 50%, 50% 0, 50% 100%, 0 50%, 100% 50%, 100% 0). The command bar is `bottom`. Terminal Step Out shrinks back to the same point
+- [MOT-3 must] **Direction** — where it grows from: `center`, `top`, `bottom`, `left`, `right`, `top-left`, `top-right`, `bottom-left` or `bottom-right` (sets `transform-origin` to 50% 50%, 50% 0, 50% 100%, 0 50%, 100% 50%, 0 0, 100% 0, 0 100%, 100% 100%). The command bar is `bottom`. Terminal Step Out shrinks back to the same point
 - [MOT-4 must] **Speed** — chosen by the object's size, never by hand: `l` 220ms or `s` 130ms (below)
 
 [MOT-5 must] **Terminal Step Out** — Terminal Step In played backwards over the same duration. Text and actions hide at once, then the layer shrinks and the last frame is hidden (`opacity: 0; visibility: hidden`), so no stub is left on screen. Use it for **permanent or large** things: the command bar, Focus mode, side panels.
@@ -236,6 +248,7 @@ Terminal Step In and Out take two variables:
 
 - [MOT-7 must] **Speed follows size:** `l` = 220ms for surfaces spanning the full width or height of the screen (command bar, Focus mode, bead ring); `s` = 130ms for everything else (cells, buttons, dialogs, panels, bars, rows)
 - [MOT-8 must] **In code:** `TerminalStep` and `TerminalStepAction` from `@monoform/ui` (props: `open`, `speed`, `direction`, `exit` = `out` or `pop`). Use them instead of writing keyframes
+- [MOT-16 must] **Wrap each action** inside a `TerminalStep` in `TerminalStepAction` (`order` 1 or 2), so it pops in after the text (`MOT-2`). An action left unwrapped still shows, with the text at 200ms, but skips the pop
 - [MOT-9 must] **Entrances play, exits depend on the thing:** permanent or large → Terminal Step Out, small or transient → Terminal Pop
 - [MOT-10 must] **Beads (ZKR-Countr):** 9° per count, stepped over `l` with `steps(3, end)`. No smooth rotation
 - [MOT-11 must] **No easing keywords.** `ease`, `ease-in`, `ease-out`, `ease-in-out` are banned. Hover, press and colour changes have no transition
@@ -308,7 +321,7 @@ Before outputting any UI, verify:
 - [ ] mobile-first layout (`LAY-1`)
 - [ ] accessible names, keyboard focus order, no focus indicator, 2.75rem tap targets (`A11Y-*`)
 - [ ] motion: stepped only, no easing keywords, Terminal Step In/Out or Terminal Pop, reduced motion handled (`MOT-*`)
-- [ ] icons come from the Monoform set at whole-pixel scale; no outside icons or text glyphs (`ICN-*`)
+- [ ] icons come from the MONOFORM set at whole-pixel scale; no outside icons or text glyphs (`ICN-*`)
 - [ ] app icon: own ground, 12×12 pixel glyph, 10×10 favicon, manifest `background_color` matches; `node tools/check icons <app>` passes (`AIC-*`)
 - [ ] one job per screen (`LAY-2`)
 - [ ] `node tools/check scan <app>` reports nothing over baseline (docs/checker.md)

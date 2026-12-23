@@ -21,12 +21,12 @@ Layering: `lib/pure/*` has no side effects and holds all calculator rules; the s
 `lib/pure/calculator.golden.json` was recorded from the old plain-JS calculator and is replayed in `lib/pure/calculator.test.ts`. Do not regenerate it to make a test pass; a mismatch means behavior changed.
 
 <!-- monoform:start -->
-## Monoform design system
+## MONOFORM design system
 
-/DTS-Calc follows Monoform. Read `.monoform/rules.md` before changing UI. Colours, type scale, spacing and motion durations are the CSS variables in `.monoform/theme.css`; use the variables, never a literal.
+/DTS-Calc follows MONOFORM. Read `.monoform/rules.md` before changing UI. Colours, type scale, spacing and motion durations are the CSS variables in `.monoform/theme.css`; use the variables, never a literal. Where a CSS variable cannot reach (the theme-color meta, canvas, a boot script), import the colour from `.monoform/theme.json`.
 
 - `.monoform/` is generated. Do not edit it by hand: change the design system repo and merge the sync PR it opens
-- `.monoform/baseline.json` is this app's list of known rule breaks. It may only shrink. Check with `node <design-system>/tools/check scan . --name dts-calc`
+- `.monoform/baseline.json` is this app's list of known rule breaks. It may only shrink. Check with `node .monoform/tools/scan.mjs .`
 - `.monoform/size-budget.json` is this app's first-load JavaScript budget (gzip KB). Check with `node .monoform/tools/size.mjs .` after a build. Raise it only on purpose, in a PR, with a reason
 - Sync PRs never touch `.github/workflows/**`
 <!-- monoform:end -->

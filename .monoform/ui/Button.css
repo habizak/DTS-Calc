@@ -1,6 +1,6 @@
-/* Monoform Button. Spec: agent/rules.md "Button". Style (primary | secondary | ghost) x size (xs | s | m | l)
+/* MONOFORM Button. Spec: agent/rules.md "Button". Style (primary | secondary | ghost) x size (xs | s | m | l)
    x content. Shape follows content: text inside means a rectangle, icon only means a circle.
-   Only Monoform variables are used here.
+   Only MONOFORM variables are used here.
    Colour is not tied to the app's roles. Each colour is a Button variable with a neutral default, so the Button
    works with no setup. An app that wants other colours sets the variables (on :root or on a wrapper):
      --mf-button-primary-bg      fill of a primary button          (default: text-primary)

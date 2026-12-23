@@ -2,7 +2,7 @@ import { type ReactNode, useCallback, useEffect, useLayoutEffect, useRef, useSta
 import './TerminalStep.css'
 
 /** Where the layer grows from. The command bar is bottom. Terminal Step Out shrinks back to the same point. */
-export type TerminalStepDirection = 'center' | 'top' | 'bottom' | 'left' | 'right' | 'top-right'
+export type TerminalStepDirection = 'center' | 'top' | 'bottom' | 'left' | 'right' | 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right'
 /** Speed follows the size of the thing: l (220ms) for surfaces across the full width or height of the screen, s (130ms) for everything else. */
 export type TerminalStepSpeed = 's' | 'l'
 /** How it leaves. out: permanent or large things (command bar, Focus mode, side panels). pop: small or transient things (modal, note, toast, cell). */

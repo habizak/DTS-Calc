@@ -11,7 +11,7 @@ type NativeProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children' | 's
 export interface ButtonProps extends NativeProps {
   variant?: ButtonVariant
   size?: ButtonSize
-  /** A Monoform icon (an svg element) shown before the label. The label stays the main thing, so the button stays a rectangle. */
+  /** A MONOFORM icon (an svg element) shown before the label. The label stays the main thing, so the button stays a rectangle. */
   icon?: ReactNode
   /** The label. Verb first: "Create Note", not "Note Creation". */
   children: ReactNode
@@ -20,7 +20,7 @@ export interface ButtonProps extends NativeProps {
 export interface IconButtonProps extends NativeProps {
   variant?: ButtonVariant
   size?: ButtonSize
-  /** The icon, an svg element from the Monoform set. Icon-only buttons are for the icons the rules list: the universal ones (close, check, plus, minus, back, delete, copy) plus undo, edit, sound / muted, sun / moon and playlist. A toggle swaps the icon and the aria-label with its state. */
+  /** The icon, an svg element from the MONOFORM set. Icon-only buttons are for the icons the rules list: the universal ones (close, check, plus, minus, back, delete, copy) plus undo, edit, sound / muted, sun / moon and playlist. A toggle swaps the icon and the aria-label with its state. */
   icon: ReactNode
   /** Required: an icon alone has no name. */
   'aria-label': string

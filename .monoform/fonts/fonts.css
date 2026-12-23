@@ -1,4 +1,4 @@
-/* Monoform — the only font file. One variable file covers 200/400/500/700.
+/* MONOFORM — the only font file. One variable file covers 200/400/500/700.
    Copy this folder into each app; do not load fonts from Google Fonts. */
 @font-face {
   font-family: "JetBrains Mono";

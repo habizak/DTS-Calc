@@ -4,7 +4,7 @@ import { ICON_PATHS, type IconName } from './icons'
 export type IconSize = 11 | 22 | 33
 
 export interface IconProps {
-  /** A name from the Monoform set (see .monoform/icons.json for what each one means). One function, one icon. */
+  /** A name from the MONOFORM set (see .monoform/icons.json for what each one means). One function, one icon. */
   name: IconName
   /** Default 22 (two pixels per cell). */
   size?: IconSize
@@ -13,7 +13,7 @@ export interface IconProps {
 }
 
 /**
- * A Monoform pixel icon, drawn as one path. It takes the text colour of its context (currentColor) and is
+ * A MONOFORM pixel icon, drawn as one path. It takes the text colour of its context (currentColor) and is
  * hidden from assistive technology: an icon never stands alone, so the button or label around it carries the name.
  */
 export function Icon({ name, size = 22, className }: IconProps) {
