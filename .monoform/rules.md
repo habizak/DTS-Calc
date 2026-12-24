@@ -12,7 +12,7 @@
 - Every rule starts with its ID and tier: `[COL-2 must]`. Cite the ID in reviews, commits, PRs and findings
 - A sub-bullet without its own tag belongs to the rule above it. A table belongs to the rule above it
 - IDs never change. Never renumber or reuse one. A removed rule's ID is retired. A new rule takes the next free number in its prefix. Section numbers may change; IDs do not
-- Retired IDs: none
+- Retired IDs: `NAV-2`
 - Prefixes: `COL` colour · `TYP` type · `RAD` radius · `SPC` spacing · `LAY` layout · `BTN` button · `SEG` segmented control · `INP` input · `CRD` card · `LST` list item · `BDG` badge · `MOD` modal · `NAV` navigation · `ICN` icons · `A11Y` accessibility · `MOT` motion · `CPY` copy · `NAM` app naming · `AIC` app icons · `ARC` architecture
 
 ### Tiers
@@ -199,10 +199,10 @@ A button is **style × size × content**. Pick one of each.
 
 ### Navigation / Toolbar
 - [NAV-1 must] bg: `color.{mode}.bg` (not surface)
-- [NAV-2 must] border-bottom: `1px solid color.{mode}.border`
 - [NAV-3 must] height: control `m` or `l`
 - [NAV-4 must] Max 4 items
 - [NAV-5 must] `<nav>` with an accessible name; current item marked `aria-current`
+- [NAV-6 must] No line under a top bar: no bottom border, rule or divider. Whitespace separates it from the page (`SPC-7`). Replaces the retired `NAV-2`, which asked for a 1px line. Decided by Hafiz, 24 Dec 2026: no app draws one
 
 ### Icons
 - [ICN-1 must] Set: `icons/` (31 icons, 11×11 pixel grid). Source of truth is `icons/icons.json`; use `.monoform/icons/sprite.svg` (`<use href="…#mo-icon-<name>">`) or `.monoform/icons/svg/<name>.svg`. Names and functions are in `agent/icons.json`
