@@ -39,7 +39,7 @@ export const viewport: Viewport = {
   initialScale: 1,
   viewportFit: 'cover',
   interactiveWidget: 'resizes-content',
-  themeColor: theme.default.header,
+  themeColor: theme.default.header.toLowerCase(),
 }
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
