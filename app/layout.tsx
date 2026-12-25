@@ -3,6 +3,7 @@ import { headers } from 'next/headers'
 import ServiceWorkerRegister from '../components/ServiceWorkerRegister'
 import { LINK_PREVIEW } from '../lib/pure/linkPreview'
 import './globals.css'
+import theme from '../.monoform/theme.json'
 
 export const metadata: Metadata = {
   title: 'DTS-Calc',
@@ -38,7 +39,7 @@ export const viewport: Viewport = {
   initialScale: 1,
   viewportFit: 'cover',
   interactiveWidget: 'resizes-content',
-  themeColor: '#c20707',
+  themeColor: theme.default.header.toLowerCase(),
 }
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
