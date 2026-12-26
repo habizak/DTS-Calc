@@ -65,6 +65,12 @@ export function withHistory(report, previous = '') {
   return build();
 }
 
+// For a pull request with no diff left after filterDiff: no verdict on the code, because none of it was read.
+export function renderNothing({ sha, skipped }) {
+  const why = skipped.length ? `It changes only generated files (${skipped.length}: .monoform/ and package-lock.json), which this reviewer skips.` : 'It changes no files.';
+  return `${MARKER}\n**NOTHING TO REVIEW at ${sha.slice(0, 7)}**\n\n${why} Nothing was checked.\n`;
+}
+
 export function render(result, { sha, partial = false, known }) {
   const { findings = [], notChecked = [] } = result;
   const rows = findings.map((f) => {
@@ -160,27 +166,24 @@ export async function main(env = process.env, fetch = globalThis.fetch, read = (
     const rules = read('.monoform/rules.md');
     if (!guide || !rules) throw new Error('.monoform/review.md or rules.md is missing on the base branch. Merge the MONOFORM sync PR first');
     const all = filterDiff(await gh(`/compare/${pr.base.sha}...${sha}`, { accept: 'application/vnd.github.diff' })); // pinned, so it matches the commit the report names
+    if (!all.diff) return await comment(renderNothing({ sha, skipped: all.skipped }));
     const notChecked = all.skipped.length ? [`generated files (${all.skipped.length}): .monoform/ and package-lock.json`] : [];
-    let result = { findings: [], notChecked: ['nothing to review outside generated files'] };
-    let partial = !all.diff;
-    if (all.diff) {
-      partial = all.diff.length > MAX_DIFF;
-      if (partial) notChecked.push(`the diff after its first ${MAX_DIFF} characters`);
-      const request = geminiRequest({ guide, rules, notes: read('REVIEW.md'), title: pr.title, body: pr.body, diff: all.diff.slice(0, MAX_DIFF) });
-      const signal = AbortSignal.timeout(TIMEOUT_MS); // one limit for every attempt together
-      let res;
-      for (let attempt = 0; ; attempt++) {
-        res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:streamGenerateContent?alt=sse`, {
-          method: 'POST', signal, headers: { 'x-goog-api-key': GEMINI_API_KEY, 'content-type': 'application/json' }, body: JSON.stringify(request),
-        });
-        if (!BUSY.includes(res.status) || attempt === RETRY_WAITS_MS.length) break;
-        await wait(RETRY_WAITS_MS[attempt]);
-      }
-      if (!res.ok) throw new Error(`Gemini ${res.status}: ${(await res.text()).slice(0, 300)}`);
-      const answer = readStream(await res.text());
-      if (answer.finishReason !== 'STOP') throw new Error(`Gemini stopped early: ${answer.finishReason ?? 'no answer'}`);
-      result = JSON.parse(answer.text);
+    const partial = all.diff.length > MAX_DIFF;
+    if (partial) notChecked.push(`the diff after its first ${MAX_DIFF} characters`);
+    const request = geminiRequest({ guide, rules, notes: read('REVIEW.md'), title: pr.title, body: pr.body, diff: all.diff.slice(0, MAX_DIFF) });
+    const signal = AbortSignal.timeout(TIMEOUT_MS); // one limit for every attempt together
+    let res;
+    for (let attempt = 0; ; attempt++) {
+      res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:streamGenerateContent?alt=sse`, {
+        method: 'POST', signal, headers: { 'x-goog-api-key': GEMINI_API_KEY, 'content-type': 'application/json' }, body: JSON.stringify(request),
+      });
+      if (!BUSY.includes(res.status) || attempt === RETRY_WAITS_MS.length) break;
+      await wait(RETRY_WAITS_MS[attempt]);
     }
+    if (!res.ok) throw new Error(`Gemini ${res.status}: ${(await res.text()).slice(0, 300)}`);
+    const answer = readStream(await res.text());
+    if (answer.finishReason !== 'STOP') throw new Error(`Gemini stopped early: ${answer.finishReason ?? 'no answer'}`);
+    const result = JSON.parse(answer.text);
     await comment(render({ ...result, notChecked: [...notChecked, ...(result.notChecked ?? [])] }, { sha, partial, known: ruleIds(read('.monoform/rules.md')) }));
   } catch (error) {
     // A missing review must never look like a clean one: replace any earlier report.
