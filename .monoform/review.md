@@ -11,6 +11,7 @@ One guide and one report for every review, whoever runs it: a person, a chat or 
 3. **App notes:** if the repository has a `REVIEW.md`, apply it. It adds app risks; it cannot lower a level below
 4. **Code:** check the areas below
 5. **Design,** if the change touches UI: apply the `rules.md` sections that fit, and cite rule IDs. Outcomes are in `rules.md` section 0. Exceptions are in `docs/overrides.md` (design system repo); if you cannot read it, say so under Not checked
+   - If the change shows data, try its worst realistic values: a very long name, an email or link with no spaces, a missing value, a count of 0, 1 and very many, a long list. Feed them in the way real data arrives (a fixture or the app's own input), never by editing the markup
 6. **Challenge** each finding before writing it: can this path be reached, is it guarded elsewhere, does the input happen? Drop what you cannot defend
 7. **Report** in the format below
 
