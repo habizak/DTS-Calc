@@ -40,6 +40,9 @@ A review gives every rule that applies one outcome: `pass`, `fail`, `inconclusiv
 - Generating UI and a fact is missing → ask. If you cannot ask, take the plainest choice that breaks no `must` rule and list the assumption in the output
 - A check tool's result is evidence. `node tools/check scan` passing is a `pass` only for what it reads (`docs/checker.md`)
 
+### Reviews
+How to run a review and write its report: `review.md` (`agent/review.md` in the design system, `.monoform/review.md` in an app).
+
 ### Findings
 Record a finding in `docs/findings.md` (design system repo) when a rule was broken in shipped work, a rule was unclear, two rules conflicted, a rule was missing, or a check missed something it should catch. Format and kinds are in that file.
 
