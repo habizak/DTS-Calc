@@ -32,7 +32,7 @@ When two rules ask for different things, the first line that decides wins:
 ### Outcomes
 A review gives every rule that applies one outcome: `pass`, `fail`, `inconclusive` or `n/a`. No scores, no totals.
 - Evidence the rule needs is missing → `inconclusive`. Say what is missing and how to get it
-  - No rendered page or screenshot → focus, tap-target, motion and mobile-first rules (`A11Y-4`, `A11Y-5`, `MOT-*`, `LAY-1`) are `inconclusive` from source alone
+  - No rendered page or screenshot → focus, tap-target, motion, mobile-first and long-text rules (`A11Y-4`, `A11Y-5`, `MOT-*`, `LAY-1`, `LAY-4`) are `inconclusive` from source alone
   - No app theme → colour role rules (`COL-*`) are `inconclusive`
   - No screenshot → contrast (`COL-4`) is `inconclusive`
   - Consequence of an action unknown (can it be undone, what is lost) → rules that depend on it (`COL-7`) are `inconclusive`
@@ -44,7 +44,7 @@ A review gives every rule that applies one outcome: `pass`, `fail`, `inconclusiv
 How to run a review and write its report: `review.md` (`agent/review.md` in the design system, `.monoform/review.md` in an app).
 
 ### Findings
-Record a finding in `docs/findings.md` (design system repo) when a rule was broken in shipped work, a rule was unclear, two rules conflicted, a rule was missing, or a check missed something it should catch. Format and kinds are in that file.
+Record a finding in `docs/findings.md` (design system repo) when a rule was broken in shipped work, a rule was unclear, two rules conflicted, a rule was missing, Hafiz corrected a design choice, or a check missed something it should catch. Format and kinds are in that file.
 
 ---
 
@@ -109,6 +109,8 @@ Record a finding in `docs/findings.md` (design system repo) when a rule was brok
 - [LAY-1 must] **Mobile first** — design small screen first, scale up
 - [LAY-2 must] One job per screen — if a screen is doing two things, split it
 - [LAY-3 must] Keyboard-first — all actions achievable without a mouse
+- [LAY-4 must] Text that comes from data wraps or truncates. At its longest realistic value on a 320px screen it never overflows, overlaps or pushes a control out of reach
+- [LAY-5 should] Truncated text can be read in full somewhere. Never truncate numbers, amounts or dates
 
 ---
 
@@ -274,6 +276,7 @@ Terminal Step In and Out take two variables:
   - Neutral → CMD-Note, DTS-Calc, core system UI
   - Warm → empty states, onboarding, ZKR-Countr
   - Expressive → delight moments only, non-critical surfaces — still sharp, no emoji fluff
+- [CPY-8 should] A count agrees with its noun at 0, 1 and many → `1 note`, `2 notes`, never `1 notes`
 
 ---
 

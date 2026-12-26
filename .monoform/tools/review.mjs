@@ -115,9 +115,26 @@ export function geminiRequest({ guide, rules, notes, title, body, diff }) {
   };
 }
 
-export async function main(env = process.env, fetch = globalThis.fetch, read = (p) => (existsSync(p) ? readFileSync(p, 'utf8') : '')) {
+export const TIMEOUT_MS = 8 * 60_000; // inside the workflow's 10 minutes, so a slow run still reports
+
+// The answer is streamed: Node drops a request whose response has not started after 5 minutes.
+export function readStream(body) {
+  let text = '', finishReason;
+  for (const line of body.split('\n')) {
+    if (!line.startsWith('data: ')) continue;
+    const candidate = JSON.parse(line.slice(6)).candidates?.[0];
+    for (const part of candidate?.content?.parts ?? []) if (!part.thought) text += part.text ?? '';
+    finishReason = candidate?.finishReason ?? finishReason;
+  }
+  return { text, finishReason };
+}
+
+const BUSY = [429, 500, 503, 504];
+export const RETRY_WAITS_MS = [10_000, 30_000]; // Gemini answers 503 when a model is busy
+
+export async function main(env = process.env, fetch = globalThis.fetch, read = (p) => (existsSync(p) ? readFileSync(p, 'utf8') : ''), wait = (ms) => new Promise((r) => setTimeout(r, ms))) {
   const { GEMINI_API_KEY, GITHUB_TOKEN, GITHUB_REPOSITORY: repo, PR_NUMBER: number } = env;
-  const model = env.MODEL || 'gemini-3.8-flash';
+  const model = env.MODEL || 'gemini-2.5-flash';
   if (!GITHUB_TOKEN || !repo || !number) throw new Error('GITHUB_TOKEN, GITHUB_REPOSITORY and PR_NUMBER are required');
   const api = `${env.GITHUB_API_URL || 'https://api.github.com'}/repos/${repo}`;
   const gh = async (path, { accept = 'application/vnd.github+json', ...init } = {}) => {
@@ -150,18 +167,24 @@ export async function main(env = process.env, fetch = globalThis.fetch, read = (
       partial = all.diff.length > MAX_DIFF;
       if (partial) notChecked.push(`the diff after its first ${MAX_DIFF} characters`);
       const request = geminiRequest({ guide, rules, notes: read('REVIEW.md'), title: pr.title, body: pr.body, diff: all.diff.slice(0, MAX_DIFF) });
-      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
-        method: 'POST', headers: { 'x-goog-api-key': GEMINI_API_KEY, 'content-type': 'application/json' }, body: JSON.stringify(request),
-      });
+      const signal = AbortSignal.timeout(TIMEOUT_MS); // one limit for every attempt together
+      let res;
+      for (let attempt = 0; ; attempt++) {
+        res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:streamGenerateContent?alt=sse`, {
+          method: 'POST', signal, headers: { 'x-goog-api-key': GEMINI_API_KEY, 'content-type': 'application/json' }, body: JSON.stringify(request),
+        });
+        if (!BUSY.includes(res.status) || attempt === RETRY_WAITS_MS.length) break;
+        await wait(RETRY_WAITS_MS[attempt]);
+      }
       if (!res.ok) throw new Error(`Gemini ${res.status}: ${(await res.text()).slice(0, 300)}`);
-      const candidate = (await res.json()).candidates?.[0];
-      if (candidate?.finishReason !== 'STOP') throw new Error(`Gemini stopped early: ${candidate?.finishReason ?? 'no answer'}`);
-      result = JSON.parse(candidate.content.parts.filter((p) => !p.thought).map((p) => p.text).join(''));
+      const answer = readStream(await res.text());
+      if (answer.finishReason !== 'STOP') throw new Error(`Gemini stopped early: ${answer.finishReason ?? 'no answer'}`);
+      result = JSON.parse(answer.text);
     }
     await comment(render({ ...result, notChecked: [...notChecked, ...(result.notChecked ?? [])] }, { sha, partial, known: ruleIds(read('.monoform/rules.md')) }));
   } catch (error) {
     // A missing review must never look like a clean one: replace any earlier report.
-    await comment(`${MARKER}\n**Review did not run at ${sha.slice(0, 7)}**\n\n${cell(error.message)}\n`);
+    await comment(`${MARKER}\n**Review did not run at ${sha.slice(0, 7)}**\n\n${cell([error.message, error.cause?.code].filter(Boolean).join(': '))}\n`);
     throw error;
   }
 }
