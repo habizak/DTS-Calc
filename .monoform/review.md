@@ -29,7 +29,7 @@ One guide and one report for every review, whoever runs it: a person, a chat or 
 Below the blocking level a finding is `LOGS`. A problem that needs a design decision, including a layering break (`ARC-*`) or a problem no rule covers, is `DESIGN`. Leave out style nits and praise.
 
 ## Report
-The first line is the verdict: `STOP` if anything blocks, `NEEDS FOLLOW-UP` if anything is logged or needs design, otherwise `READY`. A verdict covers only the commit it names.
+The first line is the verdict: `STOP` if anything blocks, `NEEDS FOLLOW-UP` if anything is logged or needs design, otherwise `READY`. A verdict covers only the commit it names. A pull request with only generated files gets `NOTHING TO REVIEW` and no report, because nothing was checked.
 
 ```
 <READY | NEEDS FOLLOW-UP | STOP> at <commit>
