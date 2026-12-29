@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { STORAGE_KEY } from '../lib/pure/calculator'
 import PaceCalculator from './PaceCalculator'
 
@@ -69,5 +69,39 @@ describe('the shared controls on the calculator screen', () => {
     fireEvent.mouseDown(reset)
     fireEvent.mouseUp(reset)
     expect(document.getElementById('distanceInput')).toHaveValue('')
+  })
+})
+
+describe('sliding a number', () => {
+  // jsdom has no PointerEvent, so without this the pointer position and button are dropped.
+  beforeAll(() => {
+    window.PointerEvent ??= class extends MouseEvent {
+      pointerId: number
+      constructor(type: string, init: PointerEventInit = {}) {
+        super(type, init)
+        this.pointerId = init.pointerId ?? 0
+      }
+    } as typeof PointerEvent
+  })
+
+  it('a tap still asks for the on-screen keyboard', async () => {
+    await mount()
+    const modes = ['time', 'distance', 'speed', 'pace'].map((f) => document.getElementById(`${f}Input`)!.getAttribute('inputmode'))
+    expect(modes).toEqual(['numeric', 'decimal', 'decimal', 'numeric'])
+  })
+
+  it('rolls only the slid part, hidden from screen readers, and typing ends the roll at once', async () => {
+    await mount()
+    fireEvent.click(screen.getByRole('radio', { name: 'Speed' }))
+    const input = document.getElementById('distanceInput')!
+    fireEvent.pointerDown(input, { button: 0, pointerId: 1, clientX: 0, clientY: 100 })
+    fireEvent.pointerMove(input, { pointerId: 1, clientX: 0, clientY: 70 })
+    const roll = document.querySelector('.ctds-roll')!
+    expect(roll).toHaveAttribute('aria-hidden', 'true')
+    expect(roll.querySelectorAll('.ctds-roll-strip')).toHaveLength(1)
+    expect(input).toHaveClass('is-rolling')
+    fireEvent.change(input, { target: { value: '7' } })
+    expect(document.querySelector('.ctds-roll')).toBeNull()
+    expect(input).not.toHaveClass('is-rolling')
   })
 })

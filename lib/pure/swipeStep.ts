@@ -18,6 +18,12 @@ const FORMATS: Record<Field, Format> = {
   pace: { separator: ':', max: [20, 59] },
 }
 
+/** The shown text as its parts, left to right. */
+export function splitParts(field: Field, shown: string): { separator: string; parts: string[] } {
+  const { separator } = FORMATS[field]
+  return { separator, parts: shown.split(separator) }
+}
+
 /** Which part is under the finger. `dividers` are the distances of each separator from the right edge. */
 export function partAt(fromRight: number, dividers: readonly number[]): number {
   return dividers.filter((divider) => fromRight < divider).length
