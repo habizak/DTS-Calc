@@ -112,6 +112,26 @@ test('offline, every file under /assets still loads, and the font is the real on
   expect(failed).toEqual([])
   const faces = await page.evaluate(() => document.fonts.load('400 16px "JetBrains Mono"').then((list) => list.length))
   expect(faces).toBeGreaterThan(0)
+  const numberFaces = await page.evaluate(() => document.fonts.load('400 16px Silkscreen').then((list) => list.length))
+  expect(numberFaces).toBeGreaterThan(0)
+})
+
+test('the numbers are Silkscreen, on its 8px grid, and the widest value fits', async ({ page }) => {
+  for (const [width, height, size] of [[393, 852, '64px'], [360, 640, '56px'], [320, 568, '40px']] as const) {
+    await page.setViewportSize({ width, height })
+    await page.goto('/')
+    const time = page.locator('#timeInput')
+    await expect(time).toHaveCSS('font-family', /Silkscreen/)
+    await expect(time).toHaveCSS('font-size', size)
+    const spare = await time.evaluate((input: HTMLInputElement) => {
+      input.value = '88:88:88'
+      const context = document.createElement('canvas').getContext('2d')!
+      const style = getComputedStyle(input)
+      context.font = `${style.fontSize} ${style.fontFamily}`
+      return input.clientWidth - context.measureText(input.value).width
+    })
+    expect(spare).toBeGreaterThanOrEqual(0)
+  }
 })
 
 test('the page head carries the approved link-preview tags', async ({ page }) => {
