@@ -2,6 +2,7 @@
 
 import { Button, Icon, Segmented } from '@monoform/ui'
 import { type ChangeEvent, useCallback, useEffect, useRef, useState } from 'react'
+import { useSwipeDigits } from '../hooks/useSwipeDigits'
 import { useViewportLock } from '../hooks/useViewportLock'
 import {
   type CalculatorAction,
@@ -17,6 +18,7 @@ import {
   serializeState,
 } from '../lib/pure/calculator'
 import { UNIT_LABELS, displayValue, stripDisplayPadding } from '../lib/pure/displayFormat'
+import { stepValue } from '../lib/pure/swipeStep'
 
 const UNIT_OPTIONS = [
   { value: 'METRIC', label: 'Metric' },
@@ -127,6 +129,20 @@ export default function PaceCalculator() {
     apply({ type: 'blur', field })
   }
 
+  // Sliding goes through the same actions as typing: edit, then compute, then blur to tidy and save.
+  const swipe = useSwipeDigits({
+    onStart: (field) => {
+      clearComputeTimer()
+      // Tidy half-typed digits first, so the slide starts from the value they mean.
+      apply({ type: 'blur', field })
+    },
+    onStep: (field, part, steps) => {
+      apply({ type: 'edit', field, value: stepValue(field, stateRef.current.values[field], part, steps) })
+      apply({ type: 'compute' })
+    },
+    onEnd: (field) => apply({ type: 'blur', field }),
+  })
+
   // Click clears the values; a long press (500 ms) does a factory reset. Same rules as before,
   // including that a release after the long press also clears (harmless: the values are empty).
   const startPress = () => {
@@ -189,13 +205,14 @@ export default function PaceCalculator() {
                 id="timeInput"
                 placeholder="00:00:00"
                 aria-describedby="timeLabel"
-                inputMode="numeric"
+                inputMode="none"
                 pattern="\d{1,2}:\d{2}:\d{2}"
                 value={displayValue('time', state.values.time)}
                 disabled={view.fields.time.disabled}
                 aria-disabled={view.fields.time.disabled}
                 onChange={onEdit('time')}
                 onBlur={onBlur('time')}
+                {...swipe('time')}
               />
             </div>
 
@@ -209,12 +226,13 @@ export default function PaceCalculator() {
                 id="distanceInput"
                 placeholder="00.00"
                 aria-describedby="distanceLabel"
-                inputMode="decimal"
+                inputMode="none"
                 value={displayValue('distance', state.values.distance)}
                 disabled={view.fields.distance.disabled}
                 aria-disabled={view.fields.distance.disabled}
                 onChange={onEdit('distance')}
                 onBlur={onBlur('distance')}
+                {...swipe('distance')}
               />
             </div>
 
@@ -228,12 +246,13 @@ export default function PaceCalculator() {
                 id="speedInput"
                 placeholder="00.00"
                 aria-describedby="speedLabel"
-                inputMode="decimal"
+                inputMode="none"
                 value={displayValue('speed', state.values.speed)}
                 disabled={view.fields.speed.disabled}
                 aria-disabled={view.fields.speed.disabled}
                 onChange={onEdit('speed')}
                 onBlur={onBlur('speed')}
+                {...swipe('speed')}
               />
             </div>
 
@@ -247,13 +266,14 @@ export default function PaceCalculator() {
                 id="paceInput"
                 placeholder="00:00"
                 aria-describedby="paceLabel"
-                inputMode="numeric"
+                inputMode="none"
                 pattern="\d{1,2}:\d{2}"
                 value={displayValue('pace', state.values.pace)}
                 disabled={view.fields.pace.disabled}
                 aria-disabled={view.fields.pace.disabled}
                 onChange={onEdit('pace')}
                 onBlur={onBlur('pace')}
+                {...swipe('pace')}
               />
             </div>
           </main>
