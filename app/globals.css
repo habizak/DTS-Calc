@@ -156,7 +156,6 @@ button {
 
 /* Label on top, number below, both flush right, both the full width of the screen. */
 .ctds-field {
-    position: relative;
     display: flex;
     flex-direction: column;
     align-items: stretch;
@@ -203,27 +202,6 @@ button {
     .ctds-value {
         caret-color: transparent;
     }
-}
-
-/* The typing field for screen readers. It lies invisibly over the unit label: VoiceOver activates a
-   control by tapping where it is, so it needs a real size and must be on top. Not opacity 0 or clipped,
-   which can hide it from that tap. 1rem text stops iOS zooming in when it takes focus. */
-.ctds-typing {
-    position: absolute;
-    top: 0;
-    right: 0;
-    width: 10rem;
-    height: calc(var(--text-s) * 1.15);
-    padding: 0;
-    border: 0;
-    background: transparent;
-    color: transparent;
-    caret-color: transparent;
-    font-size: var(--text-m);
-}
-
-.ctds-typing::selection {
-    background: transparent;
 }
 
 .ctds-value::placeholder {
