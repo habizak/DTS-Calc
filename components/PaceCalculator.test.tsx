@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { STORAGE_KEY } from '../lib/pure/calculator'
 import PaceCalculator from './PaceCalculator'
 
@@ -69,5 +69,34 @@ describe('the shared controls on the calculator screen', () => {
     fireEvent.mouseDown(reset)
     fireEvent.mouseUp(reset)
     expect(document.getElementById('distanceInput')).toHaveValue('')
+  })
+})
+
+describe('sliding a number', () => {
+  // jsdom has no PointerEvent, so without this the pointer position and button are dropped.
+  beforeAll(() => {
+    window.PointerEvent ??= class extends MouseEvent {
+      pointerId: number
+      constructor(type: string, init: PointerEventInit = {}) {
+        super(type, init)
+        this.pointerId = init.pointerId ?? 0
+      }
+    } as typeof PointerEvent
+  })
+
+  const slideUp = (input: HTMLElement) => {
+    fireEvent.pointerDown(input, { button: 0, pointerId: 1, clientX: 0, clientY: 100 })
+    fireEvent.pointerMove(input, { pointerId: 1, clientX: 0, clientY: 70 })
+    fireEvent.pointerUp(input, { pointerId: 1 })
+  }
+
+  it('changes an input, never the disabled result', async () => {
+    await mount()
+    const time = document.getElementById('timeInput')! // Time is the target on a first visit.
+    slideUp(time)
+    expect(time).toHaveValue('')
+    expect(localStorage.getItem(STORAGE_KEY)).toBeNull()
+    slideUp(document.getElementById('distanceInput')!)
+    expect(document.getElementById('distanceInput')).not.toHaveValue('')
   })
 })
