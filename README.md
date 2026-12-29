@@ -8,7 +8,7 @@
 - Target selector: Time, Distance, or Speed. The selected target is computed from the others
 - Unit toggle: Metric (km, km/h, min/km) or Imperial (mi, mph, min/mi)
 - Smart input: digits auto-format to time (e.g. `123456` → `01:23:45`) or pace (e.g. `530` → `05:30`)
-- Slide to change: swipe (or drag) up or down on a number to step the part under your finger. Tapping opens no on-screen keyboard; a hardware keyboard still types
+- Slide to change: swipe (or drag) up or down on a number to step the part under your finger. Tapping opens no on-screen keyboard; a hardware keyboard still types. Screen readers get a hidden typing field per editable number that does open the keyboard
 - LocalStorage persistence for calculator state
 - Home-screen launch: JetBrains Mono and Silkscreen are self-hosted and a service worker serves one complete shell from its cache. After one online visit, a later launch works offline. A deploy is not mixed into the open that discovers it; the second launch after the deploy runs the new shell.
 - Reset: click clears values; long-press (≥500ms) factory resets

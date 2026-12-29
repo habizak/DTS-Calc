@@ -100,3 +100,23 @@ describe('sliding a number', () => {
     expect(document.getElementById('distanceInput')).not.toHaveValue('')
   })
 })
+
+describe('the typing fields for screen readers', () => {
+  it('open a number keyboard, stay out of the Tab order and edit the shown number', async () => {
+    await mount()
+    const typing = screen.getByRole('textbox', { name: 'Type distance in kilometres' })
+    expect(typing).toHaveAttribute('inputmode', 'decimal')
+    expect(typing).toHaveAttribute('tabindex', '-1')
+    fireEvent.change(typing, { target: { value: '21.1' } })
+    fireEvent.blur(typing)
+    expect(document.getElementById('distanceInput')).toHaveValue('21.10')
+    expect(JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}').values.distance).toBe('21.10')
+  })
+
+  it('has none for the result, and names the unit in use', async () => {
+    await mount()
+    expect(document.getElementById('timeTyping')).toBeNull()
+    fireEvent.click(screen.getByRole('radio', { name: 'Imperial' }))
+    expect(screen.getByRole('textbox', { name: 'Type distance in miles' })).toBeInTheDocument()
+  })
+})

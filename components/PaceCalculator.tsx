@@ -20,6 +20,14 @@ import {
 import { UNIT_LABELS, displayValue, stripDisplayPadding } from '../lib/pure/displayFormat'
 import { stepValue } from '../lib/pure/swipeStep'
 
+/** What a screen reader calls each typing field, metric first. */
+const TYPING_LABELS: Record<Field, readonly [string, string]> = {
+  time: ['Type time, hours minutes seconds', 'Type time, hours minutes seconds'],
+  distance: ['Type distance in kilometres', 'Type distance in miles'],
+  speed: ['Type speed in kilometres per hour', 'Type speed in miles per hour'],
+  pace: ['Type pace, minutes per kilometre', 'Type pace, minutes per mile'],
+}
+
 const UNIT_OPTIONS = [
   { value: 'METRIC', label: 'Metric' },
   { value: 'IMPERIAL', label: 'Imperial' },
@@ -163,6 +171,23 @@ export default function PaceCalculator() {
   }
 
   const view = deriveView(state)
+
+  // The big numbers open no on-screen keyboard, so screen reader users get a second field that does.
+  // It is invisible, out of the Tab order, and edits through the same actions. The result has none.
+  const typingField = (field: Field) =>
+    view.fields[field].disabled ? null : (
+      <input
+        type="text"
+        className="ctds-typing"
+        id={`${field}Typing`}
+        aria-label={TYPING_LABELS[field][view.imperialActive ? 1 : 0]}
+        inputMode={field === 'distance' || field === 'speed' ? 'decimal' : 'numeric'}
+        tabIndex={-1}
+        value={displayValue(field, state.values[field])}
+        onChange={onEdit(field)}
+        onBlur={onBlur(field)}
+      />
+    )
   const fieldClass = (field: Field, name: string) =>
     `ctds-field ctds-field--${name} ${view.fields[field].isTarget ? 'is-target' : 'is-nontarget'}`
   return (
@@ -214,6 +239,7 @@ export default function PaceCalculator() {
                 onBlur={onBlur('time')}
                 {...swipe('time')}
               />
+              {typingField('time')}
             </div>
 
             <div className={fieldClass('distance', 'distance')}>
@@ -234,6 +260,7 @@ export default function PaceCalculator() {
                 onBlur={onBlur('distance')}
                 {...swipe('distance')}
               />
+              {typingField('distance')}
             </div>
 
             <div className={fieldClass('speed', 'speed')}>
@@ -254,6 +281,7 @@ export default function PaceCalculator() {
                 onBlur={onBlur('speed')}
                 {...swipe('speed')}
               />
+              {typingField('speed')}
             </div>
 
             <div className={fieldClass('pace', 'pace')}>
@@ -275,6 +303,7 @@ export default function PaceCalculator() {
                 onBlur={onBlur('pace')}
                 {...swipe('pace')}
               />
+              {typingField('pace')}
             </div>
           </main>
 
