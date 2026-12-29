@@ -187,7 +187,7 @@ button {
     text-align: right;
     font-family: var(--font-display);
     font-size: var(--single-value-size);
-    line-height: calc(var(--single-value-size) * var(--single-value-line));
+    line-height: var(--single-value-line);
     letter-spacing: 0;
     caret-color: var(--color-text-primary);
     /* A vertical slide on a number changes it, so the browser must not scroll or select there. */
@@ -195,87 +195,6 @@ button {
     user-select: none;
     -webkit-user-select: none;
     -webkit-touch-callout: none;
-}
-
-/* The rolling copy sits exactly over its input while a swiped part steps. */
-.ctds-value-slot {
-    position: relative;
-}
-
-.ctds-value.is-rolling {
-    color: transparent !important;
-    -webkit-text-fill-color: transparent;
-}
-
-.ctds-roll {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    pointer-events: none;
-}
-
-.ctds-roll {
-    line-height: normal; /* What the input really uses: it does not go tighter than this. */
-}
-
-.ctds-roll-part {
-    display: flex;
-}
-
-/* A hidden copy of the new part sizes the window; the two-row strip slides behind it. */
-.ctds-roll-window {
-    position: relative;
-    overflow: hidden;
-}
-
-.ctds-roll-sizer {
-    visibility: hidden;
-}
-
-.ctds-roll-strip {
-    position: absolute;
-    top: 0;
-    right: 0;
-    height: 200%;
-    display: flex;
-    flex-direction: column;
-    text-align: right;
-}
-
-.ctds-roll-strip span {
-    height: 50%;
-}
-
-/* Stepped, never eased. Trial exception to MOT-8 (Hafiz): our own keyframes, on this test branch only. */
-.ctds-roll-strip.is-up {
-    animation: ctds-roll-up var(--motion-s) steps(3, jump-start) both;
-}
-
-.ctds-roll-strip.is-down {
-    animation: ctds-roll-down var(--motion-s) steps(3, jump-start) both;
-}
-
-@keyframes ctds-roll-up {
-    from { transform: translateY(0); }
-    to { transform: translateY(-50%); }
-}
-
-@keyframes ctds-roll-down {
-    from { transform: translateY(-50%); }
-    to { transform: translateY(0); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .ctds-roll {
-        display: none;
-    }
-
-    .ctds-value.is-rolling {
-        color: inherit !important;
-        -webkit-text-fill-color: currentColor;
-    }
 }
 
 .ctds-value::placeholder {
