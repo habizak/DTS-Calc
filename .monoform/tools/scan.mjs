@@ -23,7 +23,7 @@ export const RULES = {
   'no-gradient': 'No gradients.',
   'radius': 'Radius is 0, or 9999 on badges and icon-only buttons.',
   'font-weight': 'Weights are 200 / 400 / 500 / 700 only.',
-  'font-family': 'JetBrains Mono (Noto Sans Arabic for Arabic) only.',
+  'font-family': 'JetBrains Mono, Silkscreen for large display (Noto Sans Arabic for Arabic) only.',
   'font-size': 'Sizes come from the rem scale (xs to 5xl). No px.',
   'letter-spacing': 'Tracking is 0, -0.01em (3xl+) or 0.05em (uppercase s labels).',
   'no-italic': 'No italics in UI (taglines and block quotes only).',
@@ -36,7 +36,7 @@ export const RULES = {
   'spacing': 'Spacing comes from the rem scale. px only for 1px/2px borders.',
   'viewport-unit': '100vh needs a dvh/svh partner.',
   'aria-live': 'aria-live is polite, never assertive (unless it is an error).',
-  'google-fonts': 'No Google Fonts. Use fonts/JetBrainsMono-VF.woff2.',
+  'google-fonts': 'No Google Fonts. Use the files in fonts/.',
   'ui-lock': 'Files in .monoform/ui must match .monoform/ui.lock.json. Change the design system, not the copy.',
 };
 
@@ -52,7 +52,7 @@ function checkDecl(prop, value) {
     case 'border-radius': case 'border-top-left-radius': case 'border-top-right-radius': case 'border-bottom-left-radius': case 'border-bottom-right-radius':
       if (!v.split(/[\s/]+/).every((p) => /^(0|0px|0rem|9999px|inherit|unset|initial)$/.test(p) || p.startsWith('var('))) out.push('radius'); break;
     case 'font-weight': if (/^(lighter|bolder)$/.test(v) || (/^\d+$/.test(v) && ![200, 400, 500, 700].includes(+v))) out.push('font-weight'); break;
-    case 'font-family': if (!/jetbrains mono|noto sans arabic/.test(v) && !/^(inherit|unset|initial)$/.test(v) && !v.startsWith('var(')) out.push('font-family'); break;
+    case 'font-family': if (!/jetbrains mono|silkscreen|noto sans arabic/.test(v) && !/^(inherit|unset|initial)$/.test(v) && !v.startsWith('var(')) out.push('font-family'); break;
     case 'font-size': {
       const m = /^(-?[\d.]+)rem$/.exec(v);
       if (!(m && SCALE_REM.has(String(num(m[1])))) && !/^(inherit|unset|initial)$/.test(v) && !v.startsWith('var(')) out.push('font-size');
