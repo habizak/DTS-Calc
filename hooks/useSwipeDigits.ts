@@ -53,7 +53,8 @@ export function useSwipeDigits({ onStart, onStep, onEnd }: SwipeHandlers) {
 
   return (field: Field) => ({
     onPointerDown: (event: PointerEvent<HTMLInputElement>) => {
-      if (event.button !== 0 || drag.current) return
+      // Chromium still sends pointer events to a disabled input, and the result must not be slid.
+      if (event.button !== 0 || drag.current || event.currentTarget.disabled) return
       event.currentTarget.setPointerCapture?.(event.pointerId)
       drag.current = {
         pointerId: event.pointerId,
