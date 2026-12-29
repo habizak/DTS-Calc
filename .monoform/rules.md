@@ -67,7 +67,7 @@ Record a finding in `docs/findings.md` (design system repo) when a rule was brok
 
 ## 2. Typography
 
-- [TYP-1 must] Font: **JetBrains Mono always** — one variable file, `fonts/JetBrainsMono-VF.woff2`. No Google Fonts, no fallbacks. Only exception: Arabic script → Noto Sans Arabic (ZKR-Countr).
+- [TYP-1 must] Font: **JetBrains Mono** for all text — one variable file, `fonts/JetBrainsMono-VF.woff2`. No Google Fonts loading, no other fallbacks. Exceptions: large display text → Silkscreen (`TYP-8`); Arabic script → Noto Sans Arabic (ZKR-Countr).
 - [TYP-2 must] Weights: **200 / 400 / 500 / 700 only.** Never 100, 300, 600, 800. `font-synthesis: style`: weights are never faked; the browser may slant the roman for taglines and quotes because no italic file ships.
   - 200 → display only (`5xl`) and only in `text-primary`
   - 400 → body and UI text
@@ -78,6 +78,10 @@ Record a finding in `docs/findings.md` (design system repo) when a rule was brok
 - [TYP-5 must] Line height comes from the size token (rem). No unitless or px overrides.
 - [TYP-6 must] Tracking (t-shirt names): `m` = 0 default · `l` = 0.05em uppercase `s` labels only · `s` = -0.01em on `3xl` and up only. Nothing else.
 - [TYP-7 must] No italics in UI — italics only in taglines and block quotes
+- [TYP-8 must] **Silkscreen** (`--font-display`, `fonts/Silkscreen-Regular.woff2`) is a pixel face for large display text and figures only. Never body text, labels, buttons or inputs, and no Arabic. Lowercase draws as small capitals, and `0` and `O` look the same. Our copy widens the `1` so all digits are one width (`tools/fonts/silkscreen.py`).
+  - Size: `display-s` 2 · `display-m` 3 · `display-l` 4 · `display-xl` 5rem, never below 2rem. A fluid size is rounded to the pixel grid: `round(down, <size>, 0.5rem)`
+  - Weight 400 only. Tracking `m` (0). Line height from the display token; a fluid size may set its own
+  - These sizes and weight replace `TYP-2`, `TYP-3` and `TYP-5` for Silkscreen
 
 ---
 
@@ -318,7 +322,7 @@ The home-screen, PWA, favicon and store icon of an app. Not the UI icon set (sec
 ## 10. Validation Checklist
 
 Before outputting any UI, verify:
-- [ ] JetBrains Mono font throughout (`TYP-1`)
+- [ ] JetBrains Mono throughout; Silkscreen only for large display (`TYP-1`, `TYP-8`)
 - [ ] Correct bg/surface tokens for the mode (`COL-1`)
 - [ ] accent used sparingly; every colour is a role, never a hex (`COL-2`)
 - [ ] error token used only for destructive / validation / critical (`COL-7`)
