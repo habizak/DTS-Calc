@@ -9,7 +9,7 @@
 - Unit toggle: Metric (km, km/h, min/km) or Imperial (mi, mph, min/mi)
 - Smart input: digits auto-format to time (e.g. `123456` → `01:23:45`) or pace (e.g. `530` → `05:30`)
 - LocalStorage persistence for calculator state
-- Home-screen launch: JetBrains Mono is self-hosted and a service worker serves one complete shell from its cache. After one online visit, a later launch works offline. A deploy is not mixed into the open that discovers it; the second launch after the deploy runs the new shell.
+- Home-screen launch: JetBrains Mono and Silkscreen are self-hosted and a service worker serves one complete shell from its cache. After one online visit, a later launch works offline. A deploy is not mixed into the open that discovers it; the second launch after the deploy runs the new shell.
 - Reset: click clears values; long-press (≥500ms) factory resets
 - Mobile-first column (393px wide) that fills the screen height
 - Document scroll is locked. The header stays in the app column, and only an inner container scrolls, so iOS does not frost the header under the status bar
@@ -20,7 +20,7 @@
 | Layer | Technology |
 |-------|------------|
 | UI | Next 16 App Router, React 19, strict TypeScript, one client component |
-| Styling | `app/globals.css` (plain CSS, Tailwind loaded without its reset), self-hosted JetBrains Mono |
+| Styling | `app/globals.css` (plain CSS, Tailwind loaded without its reset), self-hosted JetBrains Mono, with Silkscreen for the numbers |
 | Logic | `lib/pure/*`, no side effects, pinned by tests |
 | Persistence | localStorage (`pace-calculator-state`), service worker (`public/sw.js`) |
 | Tests | Vitest, Playwright (offline and upgrade) |

@@ -15,10 +15,11 @@
     --page-padding-top: max(var(--space-4), env(safe-area-inset-top));
     --page-padding-bottom: var(--space-6);
     --section-gap: var(--space-4);
-    /* The big numbers are display type: above the 5xl step on purpose. One shared size, set so
-       the widest value (00:00:00, 8 characters) fills the row: 8 x (0.6em advance - 0.01em tracking)
-       = 4.72em, so 100cqw / 4.72 = 21.1cqw. The dvh cap keeps four rows on short screens. */
-    --single-value-size: clamp(var(--text-5xl), min(21cqw, 9dvh), 5rem);
+    /* The big numbers are Silkscreen display type (TYP-8). One shared size, set so the widest value
+       (00:00:00) fits the row: 6 x 0.75em + 2 x 0.375em = 5.25em, so 100cqw / 5.25 = 19cqw.
+       The dvh cap keeps four rows on short screens. */
+    --single-value-fluid: min(19cqw, 9dvh);
+    --single-value-size: clamp(var(--text-display-s), var(--single-value-fluid), var(--text-display-xl));
     --single-value-line: 0.96;
     --single-field-gap: clamp(var(--space-2), 2.5dvh, var(--space-6));
     --single-footer-gap: var(--space-4);
@@ -184,9 +185,10 @@ button {
     background: transparent;
     color: var(--color-text-primary);
     text-align: right;
+    font-family: var(--font-display);
     font-size: var(--single-value-size);
     line-height: var(--single-value-line);
-    letter-spacing: -0.01em;
+    letter-spacing: 0;
     caret-color: var(--color-text-primary);
 }
 
@@ -254,7 +256,14 @@ button {
 /* Very short screens (iPhone SE 1st gen, 568px): shrink the numbers so four rows still fit without scrolling. */
 @media (max-height: 600px) {
     :root {
-        --single-value-size: clamp(var(--text-5xl), min(21cqw, 7.6dvh), 5rem);
+        --single-value-fluid: min(19cqw, 7.6dvh);
         --single-field-gap: var(--space-2);
+    }
+}
+
+/* Keep the pixel font on its grid (TYP-8). Browsers without round() use the unsnapped size above. */
+@supports (width: round(down, 1rem, 0.5rem)) {
+    :root {
+        --single-value-size: clamp(var(--text-display-s), round(down, var(--single-value-fluid), 0.5rem), var(--text-display-xl));
     }
 }
