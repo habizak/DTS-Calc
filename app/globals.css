@@ -189,7 +189,7 @@ button {
     font-size: var(--single-value-size);
     line-height: var(--single-value-line);
     letter-spacing: 0;
-    caret-color: var(--color-text-primary);
+    caret-color: transparent;
     /* A vertical slide on a number changes it, so the browser must not scroll or select there. */
     touch-action: none;
     user-select: none;
