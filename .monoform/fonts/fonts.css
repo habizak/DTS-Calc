@@ -1,9 +1,16 @@
-/* MONOFORM — the only font file. One variable file covers 200/400/500/700.
-   Copy this folder into each app; do not load fonts from Google Fonts. */
+/* MONOFORM fonts. JetBrains Mono is the text face (one variable file, 200/400/500/700). Silkscreen is for large display
+   text only (rules.md TYP-8); the browser downloads it only when something uses it. Copy this folder into each app; do not load fonts from Google Fonts. */
 @font-face {
   font-family: "JetBrains Mono";
   src: url("./JetBrainsMono-VF.woff2") format("woff2");
   font-weight: 200 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Silkscreen";
+  src: url("./Silkscreen-Regular.woff2") format("woff2");
+  font-weight: 400;
   font-style: normal;
   font-display: swap;
 }

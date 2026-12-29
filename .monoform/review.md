@@ -1,9 +1,6 @@
 # App Artisans — Review
 
-One guide and one report for every review, whoever runs it: a person, a chat or CI. It adds no design rules; those are in `rules.md`.
-
-## In CI
-`tools/review.mjs` sends this guide, `rules.md` and the app's `REVIEW.md` to Gemini and keeps one report comment on the pull request. It reads all three from the base branch, sees the diff only, and writes the verdict and layout itself. It advises; it does not block a merge.
+One guide and one report for every review, whoever runs it: a person or an agent. It adds no design rules; those are in `rules.md`.
 
 ## Steps
 1. **Evidence:** name the commit and what you have: diff, source, rendered page, screenshot. If you can render the app, do, and work each changed control by touch or mouse and by keyboard
@@ -29,7 +26,7 @@ One guide and one report for every review, whoever runs it: a person, a chat or 
 Below the blocking level a finding is `LOGS`. A problem that needs a design decision, including a layering break (`ARC-*`) or a problem no rule covers, is `DESIGN`. Leave out style nits and praise.
 
 ## Report
-The first line is the verdict: `STOP` if anything blocks, `NEEDS FOLLOW-UP` if anything is logged or needs design, otherwise `READY`. A verdict covers only the commit it names. A pull request with only generated files gets `NOTHING TO REVIEW` and no report, because nothing was checked.
+The first line is the verdict: `STOP` if anything blocks, `NEEDS FOLLOW-UP` if anything is logged or needs design, otherwise `READY`. A verdict covers only the commit it names.
 
 ```
 <READY | NEEDS FOLLOW-UP | STOP> at <commit>
@@ -49,5 +46,5 @@ Not checked: <what, and why>
 
 </details>
 ```
-The trace is folded. Write `none` under an empty heading. Never edit the rules from a review: a person decides which suggestions go into `docs/findings.md`. In CI the newest report is on top of one comment and earlier ones are folded under it.
+The trace is folded. Write `none` under an empty heading. Never edit the rules from a review: a person decides which suggestions go into `docs/findings.md`.
 With no findings, write `No findings.` in place of the table. `Not checked` is never empty when you had no rendered page.
