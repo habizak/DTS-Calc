@@ -213,6 +213,8 @@ button {
     cursor: not-allowed;
     -webkit-text-fill-color: currentColor;
     opacity: 1;
+    /* The result cannot be slid, so a swipe on it scrolls as usual. */
+    touch-action: auto;
 }
 
 .ctds-field.is-target .ctds-label,
