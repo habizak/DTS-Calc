@@ -205,19 +205,25 @@ button {
     }
 }
 
-/* Read and operated by screen readers only. 1rem text stops iOS zooming in when it takes focus. */
+/* The typing field for screen readers. It lies invisibly over the unit label: VoiceOver activates a
+   control by tapping where it is, so it needs a real size and must be on top. Not opacity 0 or clipped,
+   which can hide it from that tap. 1rem text stops iOS zooming in when it takes focus. */
 .ctds-typing {
     position: absolute;
+    top: 0;
     right: 0;
-    bottom: 0;
-    width: 1px;
-    height: 1px;
+    width: 10rem;
+    height: calc(var(--text-s) * 1.15);
     padding: 0;
     border: 0;
-    opacity: 0;
-    overflow: hidden;
-    clip-path: inset(50%);
+    background: transparent;
+    color: transparent;
+    caret-color: transparent;
     font-size: var(--text-m);
+}
+
+.ctds-typing::selection {
+    background: transparent;
 }
 
 .ctds-value::placeholder {
