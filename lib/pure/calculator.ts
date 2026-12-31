@@ -209,6 +209,18 @@ export function loadState(saved: string | null): CalculatorState {
   return state
 }
 
+/** A worked example for someone who has never saved anything: 5 km at 10 km/h takes 30 minutes. */
+export const EXAMPLE_VALUES: Values = { time: '00:30:00', distance: '5.00', speed: '10.00', pace: '06:00' }
+
+/**
+ * What the screen opens with. Nothing saved shows the example; anything saved, even all empty after a
+ * reset, is loaded as it is. Showing the example writes nothing.
+ */
+export function openState(saved: string | null): CalculatorState {
+  if (saved === null) return { ...initialState(), values: { ...EXAMPLE_VALUES } }
+  return loadState(saved)
+}
+
 // ---------------------------------------------------------------- actions
 
 export type CalculatorAction =
