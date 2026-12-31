@@ -5,6 +5,7 @@
 ## Features
 
 - Four linked fields: Time (HH:MM:SS), Distance (KM/MI), Speed (KM/H or MPH), Pace (MIN/KM or MIN/MI)
+- First open shows a worked example (5 km, 10 km/h, 00:30:00). After that it opens with your saved values; Reset clears to zeros
 - Target selector: Time, Distance, or Speed. The selected target is computed from the others
 - Unit toggle: Metric (km, km/h, min/km) or Imperial (mi, mph, min/mi)
 - Smart input: digits auto-format to time (e.g. `123456` → `01:23:45`) or pace (e.g. `530` → `05:30`)

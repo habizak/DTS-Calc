@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest'
-import { STORAGE_KEY } from '../lib/pure/calculator'
+import { EXAMPLE_VALUES, STORAGE_KEY, computeValues } from '../lib/pure/calculator'
 import PaceCalculator from './PaceCalculator'
 
 beforeEach(() => localStorage.clear())
@@ -94,9 +94,37 @@ describe('sliding a number', () => {
     await mount()
     const time = document.getElementById('timeInput')! // Time is the target on a first visit.
     slideUp(time)
-    expect(time).toHaveValue('')
+    expect(time).toHaveValue('00:30:00')
     expect(localStorage.getItem(STORAGE_KEY)).toBeNull()
     slideUp(document.getElementById('distanceInput')!)
-    expect(document.getElementById('distanceInput')).not.toHaveValue('')
+    expect(document.getElementById('distanceInput')).not.toHaveValue('05.00')
+  })
+})
+
+describe('the example on first open', () => {
+  const value = (id: string) => (document.getElementById(id) as HTMLInputElement).value
+
+  it('shows 5 km at 10 km/h in 30 minutes, agreeing with the calculator, and saves nothing', async () => {
+    await mount()
+    expect(['timeInput', 'distanceInput', 'speedInput', 'paceInput'].map(value)).toEqual([
+      '00:30:00',
+      '05.00',
+      '10.00',
+      '06:00',
+    ])
+    expect(computeValues(EXAMPLE_VALUES, 'TIME', 'PACE')).toEqual(EXAMPLE_VALUES)
+    expect(localStorage.getItem(STORAGE_KEY)).toBeNull()
+  })
+
+  it('stays gone after Reset, on this visit and the next', async () => {
+    const first = await mount()
+    const reset = screen.getByRole('button', { name: 'Reset' })
+    fireEvent.mouseDown(reset)
+    fireEvent.mouseUp(reset)
+    expect(value('timeInput')).toBe('')
+    first.unmount()
+    await mount()
+    expect(value('timeInput')).toBe('')
+    expect(value('distanceInput')).toBe('')
   })
 })

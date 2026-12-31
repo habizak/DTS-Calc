@@ -13,7 +13,7 @@ import {
   announcement,
   deriveView,
   initialState,
-  loadState,
+  openState,
   reduce,
   serializeState,
 } from '../lib/pure/calculator'
@@ -111,10 +111,10 @@ export default function PaceCalculator() {
     computeTimer.current = null
   }, [])
 
-  // Saved values are read once on load, as before. Nothing is computed or written at that point.
+  // Saved values are read once on load, or the example if there are none. Nothing is computed or written.
   useEffect(() => {
     clearRemovedModeKeys()
-    const loaded = loadState(readSaved())
+    const loaded = openState(readSaved())
     stateRef.current = loaded
     setState(loaded)
     return () => {
