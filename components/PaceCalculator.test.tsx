@@ -46,7 +46,7 @@ describe('the shared controls on the calculator screen', () => {
 
   it('targets: Time, Distance and Speed are one radio group; choosing one disables that field', async () => {
     await mount()
-    const targets = screen.getByRole('radiogroup', { name: 'Solve for' })
+    const targets = screen.getByRole('radiogroup', { name: 'Calculate' })
     expect(within(targets).getAllByRole('radio').map((r) => (r as HTMLInputElement).value)).toEqual(['TIME', 'DISTANCE', 'SPEED'])
     fireEvent.click(screen.getByRole('radio', { name: 'Time' }))
     expect(screen.getByRole('radio', { name: 'Time' })).toBeChecked()

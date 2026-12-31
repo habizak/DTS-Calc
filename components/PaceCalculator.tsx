@@ -74,6 +74,11 @@ function UnitLabel({ units, imperial }: { units: { metric: string; imperial: str
   )
 }
 
+/** Screen readers only: the screen marks the result with its white window alone. */
+function ResultNote({ show }: { show: boolean }) {
+  return show ? <span className="ctds-announcer">, calculated</span> : null
+}
+
 /** The one screen. Markup and class names match the old index.html; the rules live in lib/pure. */
 export default function PaceCalculator() {
   const [state, setState] = useState<CalculatorState>(initialState)
@@ -198,6 +203,7 @@ export default function PaceCalculator() {
             <div className={fieldClass('time', 'time')}>
               <label className="ctds-label" htmlFor="timeInput" id="timeLabel">
                 HH:MM:SS
+                <ResultNote show={view.fields.time.isTarget} />
               </label>
               <input
                 type="text"
@@ -219,6 +225,7 @@ export default function PaceCalculator() {
             <div className={fieldClass('distance', 'distance')}>
               <label className="ctds-label" htmlFor="distanceInput" id="distanceLabel">
                 <UnitLabel units={UNIT_LABELS.distance} imperial={view.imperialActive} />
+                <ResultNote show={view.fields.distance.isTarget} />
               </label>
               <input
                 type="text"
@@ -239,6 +246,7 @@ export default function PaceCalculator() {
             <div className={fieldClass('speed', 'speed')}>
               <label className="ctds-label" htmlFor="speedInput" id="speedLabel">
                 <UnitLabel units={UNIT_LABELS.speed} imperial={view.imperialActive} />
+                <ResultNote show={view.fields.speed.isTarget} />
               </label>
               <input
                 type="text"
@@ -259,6 +267,7 @@ export default function PaceCalculator() {
             <div className={fieldClass('pace', 'pace')}>
               <label className="ctds-label" htmlFor="paceInput" id="paceLabel">
                 <UnitLabel units={UNIT_LABELS.pace} imperial={view.imperialActive} />
+                <ResultNote show={view.fields.pace.isTarget} />
               </label>
               <input
                 type="text"
@@ -280,7 +289,7 @@ export default function PaceCalculator() {
 
           <footer className="ctds-controls">
             <Segmented
-              aria-label="Solve for"
+              aria-label="Calculate"
               size="s"
               className="ctds-fill ctds-targets"
               options={TARGET_OPTIONS}

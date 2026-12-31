@@ -92,6 +92,9 @@ button {
     overflow-x: hidden;
     overflow-y: auto;
     overscroll-behavior: contain;
+    /* Room for the result window to reach past the fields without being clipped. */
+    margin-inline: calc(-1 * var(--space-2));
+    padding-inline: var(--space-2);
     /* Still scrolls when the content cannot fit (landscape phones, open keyboard), with no bar. */
     scrollbar-width: none;
 }
@@ -156,6 +159,8 @@ button {
 
 /* Label on top, number below, both flush right, both the full width of the screen. */
 .ctds-field {
+    position: relative;
+    isolation: isolate;
     display: flex;
     flex-direction: column;
     align-items: stretch;
@@ -173,7 +178,7 @@ button {
     gap: var(--space-2);
 }
 
-/* The unit not in use gets the Monoform disabled look (opacity 0.4), so it still reads in a dimmed target row. */
+/* The unit not in use gets the Monoform disabled look (opacity 0.4), so it still reads in the result window. */
 .ctds-unit.is-off {
     opacity: 0.4;
 }
@@ -210,16 +215,26 @@ button {
 }
 
 .ctds-value:disabled {
-    cursor: not-allowed;
+    cursor: default;
     -webkit-text-fill-color: currentColor;
     opacity: 1;
     /* The result cannot be slid, so a swipe on it scrolls as usual. */
     touch-action: auto;
 }
 
+/* The calculated field is a solid window: the fill alone says which one is the result. It is painted
+   outside the field's box, so choosing another target moves nothing. */
+.ctds-field.is-target::before {
+    content: '';
+    position: absolute;
+    inset: calc(-1 * var(--space-1)) calc(-1 * var(--space-2));
+    background: var(--color-text-primary);
+    z-index: -1;
+}
+
 .ctds-field.is-target .ctds-label,
 .ctds-field.is-target .ctds-value {
-    color: var(--color-text-disabled);
+    color: var(--color-bg);
 }
 
 .ctds-field.is-nontarget .ctds-label,
