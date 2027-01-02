@@ -25,7 +25,7 @@ export interface TerminalStepProps {
 type State = 'closed' | 'in' | 'open' | 'out' | 'pop'
 
 const SPEED_MS: Record<TerminalStepSpeed, number> = { s: 130, l: 220 }
-const IN_SEQUENCE_MS = 320 // the last action finishes popping in at 280 + 40ms
+const ACTIONS_MS = 60 // the last action starts 20ms after the layer finishes and takes 40ms
 const POP_MS = 105
 // Terminal Pop swells by min(0.18, 0.5rem / longest side), so a cell grows to 1.18 and a 15rem modal about 0.5rem in all.
 const popGrowth = (el: HTMLElement) => {
@@ -62,7 +62,7 @@ export function TerminalStep({ open, speed = 's', direction = 'center', exit = '
     }
     if (open) {
       setState('in')
-      const timer = setTimeout(() => setState('open'), Math.max(SPEED_MS[speed], IN_SEQUENCE_MS))
+      const timer = setTimeout(() => setState('open'), SPEED_MS[speed] + ACTIONS_MS)
       return () => clearTimeout(timer)
     }
     setState(exit === 'pop' ? 'pop' : 'out')
@@ -92,7 +92,7 @@ export function TerminalStep({ open, speed = 's', direction = 'center', exit = '
   )
 }
 
-/** An action inside a TerminalStep panel. It pops in after the text: the first at 220ms, the second at 280ms. */
+/** An action inside a TerminalStep panel. It pops in after the text: the first as the layer finishes, the second 20ms later. */
 export function TerminalStepAction({ order = 1, children }: { order?: 1 | 2; children: ReactNode }) {
   return <span className={`mf-terminal-step__action mf-terminal-step__action--${order}`}>{children}</span>
 }

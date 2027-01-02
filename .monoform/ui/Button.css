@@ -34,6 +34,11 @@
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
+  /* Press is one of the two smooth motions (MOT-18). `scale`, not `transform`, so an app's own positioning holds. */
+  transition:
+    scale var(--motion-press) var(--motion-curve),
+    background-color var(--motion-press) var(--motion-curve),
+    color var(--motion-press) var(--motion-curve);
 }
 .mf-button--xs { --mf-button-h: var(--control-xs); --mf-button-px: var(--space-2); --mf-button-text: var(--text-s); --mf-button-weight: 700; --mf-button-icon: 0.6875rem; }
 .mf-button--s { --mf-button-h: var(--control-s); --mf-button-px: var(--space-3); --mf-button-text: var(--text-s); --mf-button-weight: 700; --mf-button-icon: 1.375rem; }
@@ -63,6 +68,23 @@
 @media (hover: hover) and (pointer: fine) {
   .mf-button--secondary:not(:disabled):hover,
   .mf-button--ghost:not(:disabled):hover { background: var(--mf-button-hover-bg, var(--color-surface)); }
+}
+
+/* Where there is a hover, colours stay instant (MOT-11); only the shrink is smooth. */
+@media (hover: hover) and (pointer: fine) {
+  .mf-button { transition: scale var(--motion-press) var(--motion-curve); }
+}
+.mf-button:not(:disabled):active,
+.mf-button[data-pressed]:not(:disabled) { scale: 0.97; } /* data-pressed: held by Enter */
+.mf-button--secondary:not(:disabled):active,
+.mf-button--ghost:not(:disabled):active,
+.mf-button--secondary[data-pressed]:not(:disabled),
+.mf-button--ghost[data-pressed]:not(:disabled) {
+  background: var(--mf-button-fg, var(--color-text-primary));
+  color: var(--color-bg);
+}
+@media (prefers-reduced-motion: reduce) {
+  .mf-button { transition: none; }
 }
 
 /* Icon only: a circle, 1:1 at the control height. The icon is the whole content. */

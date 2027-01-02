@@ -1,4 +1,4 @@
-import { type ReactNode, useId } from 'react'
+import { type CSSProperties, type ReactNode, useId } from 'react'
 import './Segmented.css'
 import type { ButtonSize } from './Button'
 
@@ -45,13 +45,16 @@ export function Segmented<T extends string>({
 }: SegmentedProps<T>) {
   const generated = useId()
   const group = name ?? generated
+  const index = options.findIndex((option) => option.value === value)
   return (
     <div
       role="radiogroup"
       aria-disabled={disabled || undefined}
       className={cx('mf-segmented', `mf-segmented--${size}`, disabled && 'mf-segmented--disabled', className)}
       {...labelling}
+      style={{ '--mf-segmented-count': options.length, '--mf-segmented-index': index } as CSSProperties}
     >
+      {index >= 0 && <span className="mf-segmented__mark" aria-hidden="true" />}
       {options.map((option) => (
         <label key={option.value} className="mf-segmented__segment">
           <input

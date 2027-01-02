@@ -1,8 +1,8 @@
 /* MONOFORM stepped motion. Spec: agent/rules.md section 6b. Every animation is a sequence of hard jumps, never a curve.
    Terminal Step In (appear), Terminal Step Out (permanent or large things leave) and Terminal Pop (small, transient things are dismissed).
    Only transform, opacity and visibility are animated. Layout and hit areas are always at their final size.
-   Durations come from --motion-s (130ms) and --motion-l (220ms). The sequence times (text at 200ms, actions at 220 and 280ms)
-   are absolute and the same everywhere. */
+   Durations come from --motion-s (130ms) and --motion-l (220ms). Text shows as the layer finishes; actions start
+   then and 20ms later. */
 .mf-terminal-step {
   --mf-terminal-step-dur: var(--motion-s);
   --mf-terminal-step-origin: 50% 50%;
@@ -46,14 +46,14 @@
 /* Closed: nothing left on screen, no stub. */
 .mf-terminal-step[data-state='closed'] { visibility: hidden; }
 
-/* Terminal Step In: the layer grows in five hard jumps, then the text appears in one step at 200ms, then each action pops in. */
+/* Terminal Step In: the layer grows in five hard jumps, then the text appears in one step as it finishes, then each action pops in. */
 .mf-terminal-step[data-state='in'] .mf-terminal-step__bg {
   outline-color: color-mix(in srgb, var(--color-text-primary) 50%, transparent);
   animation: mf-terminal-step-in var(--mf-terminal-step-dur) steps(1, end) backwards;
 }
-.mf-terminal-step[data-state='in'] .mf-terminal-step__content { animation: mf-terminal-step-show 40ms step-end 200ms backwards; }
-.mf-terminal-step[data-state='in'] .mf-terminal-step__action--1 { animation: mf-terminal-step-pop 40ms steps(2, end) 220ms backwards; }
-.mf-terminal-step[data-state='in'] .mf-terminal-step__action--2 { animation: mf-terminal-step-pop 40ms steps(2, end) 280ms backwards; }
+.mf-terminal-step[data-state='in'] .mf-terminal-step__content { animation: mf-terminal-step-show 40ms step-end calc(var(--mf-terminal-step-dur) - 40ms) backwards; }
+.mf-terminal-step[data-state='in'] .mf-terminal-step__action--1 { animation: mf-terminal-step-pop 40ms steps(2, end) var(--mf-terminal-step-dur) backwards; }
+.mf-terminal-step[data-state='in'] .mf-terminal-step__action--2 { animation: mf-terminal-step-pop 40ms steps(2, end) calc(var(--mf-terminal-step-dur) + 20ms) backwards; }
 
 /* Terminal Step Out: Terminal Step In played backwards. Text and actions hide at once, then the layer shrinks and the last frame is hidden. */
 .mf-terminal-step[data-state='out'] .mf-terminal-step__bg {

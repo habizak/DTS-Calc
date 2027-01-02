@@ -6,6 +6,7 @@
   --mf-segmented-px: var(--space-4);
   --mf-segmented-text: var(--text-m);
   --mf-segmented-weight: 500;
+  position: relative;
   display: inline-grid;
   grid-auto-flow: column;
   grid-auto-columns: 1fr;
@@ -66,10 +67,21 @@
   color: var(--color-text-primary);
   background: transparent;
 }
-/* Same weight in both states so nothing shifts. The selection snaps: no motion. */
-.mf-segmented__input:checked + .mf-segmented__text {
+/* Same weight in both states so nothing shifts. The fill is one highlight that moves between segments. */
+.mf-segmented__input:checked + .mf-segmented__text { color: var(--color-bg); }
+.mf-segmented__mark {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: calc(100% / var(--mf-segmented-count));
   background: var(--color-text-primary);
-  color: var(--color-bg);
+  transform: translateX(calc(var(--mf-segmented-index) * 100%));
+}
+/* It steps however the value changed: tap, arrow key or code (SEG-13). */
+.mf-segmented__mark { transition: transform var(--motion-l) steps(3, end); }
+@media (prefers-reduced-motion: reduce) {
+  .mf-segmented__mark { transition: none; }
 }
 .mf-segmented--disabled { opacity: 0.4; }
 .mf-segmented--disabled .mf-segmented__segment,

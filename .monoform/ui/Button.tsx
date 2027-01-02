@@ -1,4 +1,4 @@
-import { type ButtonHTMLAttributes, type ReactNode, forwardRef } from 'react'
+import { type ButtonHTMLAttributes, type KeyboardEvent, type ReactNode, forwardRef } from 'react'
 import './Button.css'
 
 /** Style: primary is the one main action in a view; secondary has a 1px border; ghost has none. */
@@ -28,13 +28,28 @@ export interface IconButtonProps extends NativeProps {
 
 const cx = (...parts: Array<string | false | undefined>) => parts.filter(Boolean).join(' ')
 
+// Enter clicks a button without making it :active, so mark it until the key is let go (MOT-18).
+const pressByEnter = (onKeyDown: NativeProps['onKeyDown']) => (event: KeyboardEvent<HTMLButtonElement>) => {
+  onKeyDown?.(event)
+  if (event.key !== 'Enter' || event.defaultPrevented) return
+  const button = event.currentTarget
+  const release = () => {
+    delete button.dataset.pressed
+    window.removeEventListener('keyup', release)
+    window.removeEventListener('blur', release)
+  }
+  button.dataset.pressed = ''
+  window.addEventListener('keyup', release)
+  window.addEventListener('blur', release)
+}
+
 /** A text button. Shape follows content: a label means a rectangle (radius 0), with or without an icon. */
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
-  { variant = 'secondary', size = 'm', icon, children, className, type = 'button', ...rest },
+  { variant = 'secondary', size = 'm', icon, children, className, type = 'button', onKeyDown, ...rest },
   ref,
 ) {
   return (
-    <button ref={ref} type={type} className={cx('mf-button', `mf-button--${variant}`, `mf-button--${size}`, className)} {...rest}>
+    <button ref={ref} type={type} className={cx('mf-button', `mf-button--${variant}`, `mf-button--${size}`, className)} {...rest} onKeyDown={pressByEnter(onKeyDown)}>
       {icon ? (
         <span className="mf-button__icon" aria-hidden="true">
           {icon}
@@ -47,11 +62,11 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
 
 /** An icon-only button. Shape follows content: only an icon inside means a circle (radius 9999), 1:1 at the control height. */
 export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(function IconButton(
-  { variant = 'secondary', size = 'm', icon, className, type = 'button', ...rest },
+  { variant = 'secondary', size = 'm', icon, className, type = 'button', onKeyDown, ...rest },
   ref,
 ) {
   return (
-    <button ref={ref} type={type} className={cx('mf-button', `mf-button--${variant}`, `mf-button--${size}`, 'mf-button--icon', className)} {...rest}>
+    <button ref={ref} type={type} className={cx('mf-button', `mf-button--${variant}`, `mf-button--${size}`, 'mf-button--icon', className)} {...rest} onKeyDown={pressByEnter(onKeyDown)}>
       <span className="mf-button__icon" aria-hidden="true">
         {icon}
       </span>

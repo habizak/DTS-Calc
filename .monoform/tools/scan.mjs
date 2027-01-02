@@ -16,6 +16,7 @@ const EXTS = new Set(['.css', '.html', '.tsx', '.jsx', '.ts']);
 const SCALE_REM = new Set(['0.7901', '0.8889', '1', '1.125', '1.2656', '1.4238', '1.6018', '1.802', '2.0273']);
 const SPACE_SCALE = new Set(['0', '0.5', '1', '2', '3', '4', '6', '8', '10', '16']);
 const MOTION_PROPS = new Set(['transform', 'clip-path', 'opacity', 'visibility', 'translate', 'scale', 'rotate', 'animation-timing-function']);
+const SMOOTH_PROPS = new Set(['transform', 'translate', 'scale', 'background-color', 'color']);
 const PALETTE = 'slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose';
 
 export const RULES = {
@@ -27,9 +28,9 @@ export const RULES = {
   'font-size': 'Sizes come from the rem scale (xs to 5xl). No px.',
   'letter-spacing': 'Tracking is 0, -0.01em (3xl+) or 0.05em (uppercase s labels).',
   'no-italic': 'No italics in UI (taglines and block quotes only).',
-  'no-easing': 'No easing keywords or cubic-bezier. Motion is steps().',
+  'no-easing': 'No easing keywords or curves of your own. Motion is steps(); press and drag use var(--motion-curve).',
   'stepped-only': 'Animations use steps() (marquee: linear infinite alternate).',
-  'transition': 'No transitions on hover/press/colour. Only steps() on transform, clip-path, opacity, visibility.',
+  'transition': 'No transitions on hover or colour, none of width, height or margin. steps() on transform, clip-path, opacity, visibility; press and drag use var(--motion-curve).',
   'keyframe-props': 'Animate only transform, clip-path, opacity, visibility.',
   'reduced-motion': 'Motion needs a prefers-reduced-motion rule.',
   'colour-literal': 'Colours are roles (var(--color-*)), not hex/rgb/hsl. Outside CSS, import them from .monoform/theme.json.',
@@ -62,18 +63,24 @@ function checkDecl(prop, value) {
     case 'font-style': if (/italic|oblique/.test(v)) out.push('no-italic'); break;
     case 'animation': case 'animation-timing-function': case 'transition': case 'transition-timing-function': {
       if (/(^|[\s,])(ease|ease-in|ease-out|ease-in-out)([\s,;]|$)|cubic-bezier\(/.test(v)) out.push('no-easing');
+      else if (prop.startsWith('transition') && /(^|[\s,])linear([\s,;!]|$)/.test(v)) out.push('no-easing');
       if (prop.startsWith('animation') && v !== 'none' && !/^(0s|0ms|inherit|unset|initial)$/.test(v) && !v.includes('steps(') && !v.includes('step-end') && !v.includes('step-start')
         && !(/\blinear\b/.test(v) && /infinite/.test(v) || (prop === 'animation-timing-function' && v === 'linear'))) out.push('stepped-only');
       if (prop === 'transition') {
         const parts = v.split(/,(?![^(]*\))/).map((s) => s.trim());
         const bad = v !== 'none' && !/^(0s|0ms|inherit|unset|initial)$/.test(v) && parts.some((p) => {
           const propName = (p.match(/(^|\s)(all|[a-z-]+)(?=\s|$)/g) || []).map((s) => s.trim()).find((t) => !/^(\d|steps|linear|ease|step-)/.test(t) && !/^\d/.test(t));
+          // Press and drag are smooth (MOT-18, MOT-19): the one curve, through its variable.
+          if (p.includes('var(--motion-curve)')) return !SMOOTH_PROPS.has(propName || 'all');
           return !p.includes('steps(') || !MOTION_PROPS.has(propName || 'all');
         });
         if (bad) out.push('transition');
       }
       break;
     }
+    case 'transition-property':
+      if (/(^|[\s,])(all|width|height|min-height|max-height|margin[\w-]*|padding[\w-]*|top|right|bottom|left)([\s,;!]|$)/.test(v)) out.push('transition');
+      break;
     case 'padding': case 'margin': case 'gap': case 'row-gap': case 'column-gap':
     case 'padding-top': case 'padding-right': case 'padding-bottom': case 'padding-left': case 'margin-top': case 'margin-right': case 'margin-bottom': case 'margin-left':
     case 'padding-inline': case 'padding-block': case 'margin-inline': case 'margin-block':
@@ -173,7 +180,7 @@ function checkClass(tok) {
 }
 
 // ---------- non-CSS files ----------
-const KNOWN_PROPS = ['box-shadow', 'text-shadow', 'filter', 'backdrop-filter', 'border-radius', 'font-weight', 'font-family', 'font-size', 'letter-spacing', 'font-style', 'animation', 'animation-timing-function', 'transition', 'transition-timing-function', 'outline', 'outline-style', 'padding', 'margin', 'gap', 'background', 'background-image', 'height', 'min-height', 'max-height'];
+const KNOWN_PROPS = ['box-shadow', 'text-shadow', 'filter', 'backdrop-filter', 'border-radius', 'font-weight', 'font-family', 'font-size', 'letter-spacing', 'font-style', 'animation', 'animation-timing-function', 'transition', 'transition-timing-function', 'transition-property', 'outline', 'outline-style', 'padding', 'margin', 'gap', 'background', 'background-image', 'height', 'min-height', 'max-height'];
 function scanMarkup(text, ext) {
   const findings = []; let sawMotion = false, sawReduced = /prefers-reduced-motion/.test(text);
   const lines = text.split('\n');
