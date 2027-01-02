@@ -13,7 +13,9 @@ import { createHash } from 'node:crypto';
 const here = dirname(fileURLToPath(import.meta.url));
 const SKIP_DIRS = new Set(['node_modules', '.next', '.git', 'dist', 'build', 'out', 'coverage', 'docs', 'tasks', 'e2e', 'tests', 'test', '__tests__', '.cursor', '.github', 'supabase', 'migrations']);
 const EXTS = new Set(['.css', '.html', '.tsx', '.jsx', '.ts']);
-const SCALE_REM = new Set(['0.7901', '0.8889', '1', '1.125', '1.2656', '1.4238', '1.6018', '1.802', '2.0273']);
+const SCALE_REM = new Set(['0.8125', '1', '1.1875', '1.4375', '1.75', '2.0625'])
+// Steps the scale no longer has. A var() to one fails silently and a Tailwind class falls back to Tailwind's own size.
+const REMOVED_STEP = /--(?:text|lh)-(?:xs|xl|3xl)(?![\w-])/;
 const SPACE_SCALE = new Set(['0', '0.5', '1', '2', '3', '4', '6', '8', '10', '16']);
 const MOTION_PROPS = new Set(['transform', 'clip-path', 'opacity', 'visibility', 'translate', 'scale', 'rotate', 'animation-timing-function']);
 const SMOOTH_PROPS = new Set(['transform', 'translate', 'scale', 'background-color', 'color']);
@@ -23,10 +25,10 @@ export const RULES = {
   'no-shadow': 'No shadows, glows or drop-shadows.',
   'no-gradient': 'No gradients.',
   'radius': 'Radius is 0, or 9999 on badges and icon-only buttons.',
-  'font-weight': 'Weights are 200 / 400 / 500 / 700 only.',
+  'font-weight': 'Weights are 400 / 500 / 700 only.',
   'font-family': 'JetBrains Mono, Silkscreen for large display (Noto Sans Arabic for Arabic) only.',
-  'font-size': 'Sizes come from the rem scale (xs to 5xl). No px.',
-  'letter-spacing': 'Tracking is 0, -0.01em (3xl+) or 0.05em (uppercase s labels).',
+  'font-size': 'Sizes come from the rem scale (s, m, l, 2xl, 4xl, 5xl). No px.',
+  'letter-spacing': 'Tracking is 0, -0.01em (4xl+) or 0.05em (uppercase s labels).',
   'no-italic': 'No italics in UI (taglines and block quotes only).',
   'no-easing': 'No easing keywords or curves of your own. Motion is steps(); press and drag use var(--motion-curve).',
   'stepped-only': 'Animations use steps() (marquee: linear infinite alternate).',
@@ -52,7 +54,7 @@ function checkDecl(prop, value) {
     case 'filter': case 'backdrop-filter': if (/drop-shadow\(/.test(v)) out.push('no-shadow'); break;
     case 'border-radius': case 'border-top-left-radius': case 'border-top-right-radius': case 'border-bottom-left-radius': case 'border-bottom-right-radius':
       if (!v.split(/[\s/]+/).every((p) => /^(0|0px|0rem|9999px|inherit|unset|initial)$/.test(p) || p.startsWith('var('))) out.push('radius'); break;
-    case 'font-weight': if (/^(lighter|bolder)$/.test(v) || (/^\d+$/.test(v) && ![200, 400, 500, 700].includes(+v))) out.push('font-weight'); break;
+    case 'font-weight': if (/^(lighter|bolder)$/.test(v) || (/^\d+$/.test(v) && ![400, 500, 700].includes(+v))) out.push('font-weight'); break;
     case 'font-family': if (!/jetbrains mono|silkscreen|noto sans arabic/.test(v) && !/^(inherit|unset|initial)$/.test(v) && !v.startsWith('var(')) out.push('font-family'); break;
     case 'font-size': {
       const m = /^(-?[\d.]+)rem$/.exec(v);
@@ -96,6 +98,7 @@ function checkDecl(prop, value) {
   if (/(linear|radial|conic)-gradient\(/.test(v)) out.push('no-gradient');
   if (!prop.startsWith('--') && /(^|[^\w])(#[0-9a-f]{3,8}\b|rgba?\(|hsla?\()/.test(v) && /^(color|background|background-color|border|border-color|border-top|border-right|border-bottom|border-left|border-top-color|border-right-color|border-bottom-color|border-left-color|outline|outline-color|fill|stroke|caret-color|text-decoration-color|accent-color|column-rule-color)$/.test(prop)) out.push('colour-literal');
   if (/fonts\.googleapis\.com|fonts\.gstatic\.com/.test(v)) out.push('google-fonts');
+  if (REMOVED_STEP.test(v) && !out.includes('font-size')) out.push('font-size');
   return out;
 }
 
@@ -155,9 +158,9 @@ const TW = [
   [/^(?:[\w-]+:)*shadow(?:-(?!none$).+)?$/, 'no-shadow'], [/^(?:[\w-]+:)*drop-shadow(?:-.+)?$/, 'no-shadow'],
   [/^(?:[\w-]+:)*(?:bg-gradient-|bg-(?:linear|radial|conic)-)/, 'no-gradient'], [/^(?:[\w-]+:)*(?:from|via|to)-/, 'no-gradient'],
   [/^(?:[\w-]+:)*rounded(?:-(?!none$|full$).+)?$/, 'radius'],
-  [/^(?:[\w-]+:)*font-(?:thin|light|semibold|extrabold|black)$/, 'font-weight'],
+  [/^(?:[\w-]+:)*font-(?:thin|extralight|light|semibold|extrabold|black)$/, 'font-weight'],
   [/^(?:[\w-]+:)*font-(?:sans|serif)$/, 'font-family'],
-  [/^(?:[\w-]+:)*text-(?:sm|base|lg|[6-9]xl)$/, 'font-size'], [/^(?:[\w-]+:)*text-\[[\d.]+(?:px|em|pt|%)\]$/, 'font-size'],
+  [/^(?:[\w-]+:)*text-(?:xs|sm|base|lg|xl|3xl|[6-9]xl)$/, 'font-size'], [/^(?:[\w-]+:)*text-\[[\d.]+(?:px|em|pt|%)\]$/, 'font-size'],
   [/^(?:[\w-]+:)*tracking-(?:tighter|tight|normal|wide|wider|widest|\[.+\])$/, 'letter-spacing'],
   [/^(?:[\w-]+:)*italic$/, 'no-italic'],
   [/^(?:[\w-]+:)*ease-(?:in|out|in-out|linear)$/, 'no-easing'],
@@ -209,6 +212,8 @@ function scanMarkup(text, ext) {
         findings.push({ rule: 'colour-literal', line: i + 1, text: l.trim().slice(0, 80) });
       // A CSS font shorthand in a string, as canvas uses it: ctx.font = '12px monospace'.
       for (const x of strs) { const f = FONT_SHORTHAND.exec(x.trim()); if (f) { if (f[1]) for (const rule of checkDecl('font-weight', f[1])) findings.push({ rule, line: i + 1, text: x }); for (const rule of checkDecl('font-size', f[2])) findings.push({ rule, line: i + 1, text: x }); for (const rule of checkDecl('font-family', f[3])) findings.push({ rule, line: i + 1, text: x }); } }
+      // A removed step read from script: getPropertyValue('--text-xs').
+      if (strs.some((x) => /^(?:var\()?--(?:text|lh)-(?:xs|xl|3xl)\)?$/.test(x.trim()))) findings.push({ rule: 'font-size', line: i + 1, text: l.trim().slice(0, 80) });
       // Unitless numbers in a style object are px to React: padding: 32, fontSize: 14.
       for (const m of l.matchAll(NUMERIC_STYLE)) for (const rule of checkDecl(kebab(m[1]), `${m[2]}px`)) findings.push({ rule, line: i + 1, text: `${m[1]}: ${m[2]}` });
     }
