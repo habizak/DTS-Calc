@@ -10,23 +10,17 @@
 
   --font-mono: 'JetBrains Mono', monospace;
   --font-display: 'Silkscreen', monospace;
-  --text-xs: 0.7901rem;
-  --lh-xs: 1.25rem;
-  --text-s: 0.8889rem;
+  --text-s: 0.8125rem;
   --lh-s: 1.25rem;
   --text-m: 1rem;
   --lh-m: 1.5rem;
-  --text-l: 1.125rem;
+  --text-l: 1.1875rem;
   --lh-l: 1.75rem;
-  --text-xl: 1.2656rem;
-  --lh-xl: 1.75rem;
-  --text-2xl: 1.4238rem;
+  --text-2xl: 1.4375rem;
   --lh-2xl: 2rem;
-  --text-3xl: 1.6018rem;
-  --lh-3xl: 2.25rem;
-  --text-4xl: 1.802rem;
+  --text-4xl: 1.75rem;
   --lh-4xl: 2.5rem;
-  --text-5xl: 2.0273rem;
+  --text-5xl: 2.0625rem;
   --lh-5xl: 2.75rem;
   --text-display-s: 2rem;
   --lh-display-s: 2.5rem;

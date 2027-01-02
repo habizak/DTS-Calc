@@ -68,15 +68,14 @@ Record a finding in `docs/findings.md` (design system repo) when a rule was brok
 ## 2. Typography
 
 - [TYP-1 must] Font: **JetBrains Mono** for all text — one variable file, `fonts/JetBrainsMono-VF.woff2`. No Google Fonts loading, no other fallbacks. Exceptions: large display text → Silkscreen (`TYP-8`); Arabic script → Noto Sans Arabic (ZKR-Countr).
-- [TYP-2 must] Weights: **200 / 400 / 500 / 700 only.** Never 100, 300, 600, 800. `font-synthesis: style`: weights are never faked; the browser may slant the roman for taglines and quotes because no italic file ships.
-  - 200 → display only (`5xl`) and only in `text-primary`
+- [TYP-2 must] Weights: **400 / 500 / 700 only.** Never 100, 200, 300, 600, 800. `font-synthesis: style`: weights are never faked; the browser may slant the roman for taglines and quotes because no italic file ships.
   - 400 → body and UI text
   - 500 → app names, labels, nav items
   - 700 → brand name, headings, small labels
-- [TYP-3 must] Sizes: **rem only**, from the scale (1rem × 1.125ᵗ, t-shirt names): `xs` 0.7901 · `s` 0.8889 · `m` 1 · `l` 1.125 · `xl` 1.2656 · `2xl` 1.4238 · `3xl` 1.6018 · `4xl` 1.802 · `5xl` 2.0273. No other sizes, no px. Exceptions: 1px borders, 9999px pills.
-- [TYP-4 must] `xs` is reserved. `s` is for labels/metadata only: weight 700, `text-primary`. Weight 200 only from `5xl`.
+- [TYP-3 must] Sizes: **rem only**, from the scale (1rem × 1.2ᵗ, rounded to a whole pixel at 16px; t-shirt names): `s` 0.8125 · `m` 1 · `l` 1.1875 · `2xl` 1.4375 · `4xl` 1.75 · `5xl` 2.0625. No other sizes, no px. `xs`, `xl` and `3xl` are gone. On iOS the same numbers are points. Exceptions: 1px borders, 9999px pills; text fitted to the screen (ZKR-Countr's phrase) takes any size between a set minimum and maximum.
+- [TYP-4 must] `s` is for labels/metadata only: weight 700, `text-primary`.
 - [TYP-5 must] Line height comes from the size token (rem). No unitless or px overrides.
-- [TYP-6 must] Tracking (t-shirt names): `m` = 0 default · `l` = 0.05em uppercase `s` labels only · `s` = -0.01em on `3xl` and up only. Nothing else.
+- [TYP-6 must] Tracking (t-shirt names): `m` = 0 default · `l` = 0.05em uppercase `s` labels only · `s` = -0.01em on `4xl` and up only. Nothing else.
 - [TYP-7 must] No italics in UI — italics only in taglines and block quotes
 - [TYP-8 must] **Silkscreen** (`--font-display`, `fonts/Silkscreen-Regular.woff2`) is a pixel face for large display text and figures only. Never body text, labels, buttons or inputs, and no Arabic. Lowercase draws as small capitals, and `0` and `O` look the same. Our copy widens the `1` so all digits are one width (`tools/fonts/silkscreen.py`).
   - Size: `display-s` 2 · `display-m` 3 · `display-l` 4 · `display-xl` 5rem, never below 2rem. A fluid size is rounded to the pixel grid: `round(down, <size>, 0.5rem)`
@@ -196,7 +195,7 @@ A button is **style × size × content**. Pick one of each.
 
 ### Badge
 - [BDG-1 must] radius: 9999 (pill). Not interactive; the only non-button element with radius 9999
-- [BDG-2 must] default: bg `color.{mode}.surface`, 1px border, text `color.{mode}.text-secondary`, size `s` (0.8889rem), weight 700
+- [BDG-2 must] default: bg `color.{mode}.surface`, 1px border, text `color.{mode}.text-secondary`, size `s` (0.8125rem), weight 700
 - [BDG-3 must] accent: bg `accent`, text `on-accent`
 - [BDG-4 must] padding: `0.5 2` (0.125rem 0.5rem)
 
