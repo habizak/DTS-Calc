@@ -58,7 +58,7 @@ describe('the shared controls on the calculator screen', () => {
     expect(document.getElementById('timeInput')).not.toBeDisabled()
   })
 
-  it('reset: a ghost button with its icon hidden; a click clears the values and the long press stays wired', async () => {
+  it('reset: a ghost button with its icon hidden; a click clears the values only', async () => {
     await mount()
     fireEvent.change(document.getElementById('distanceInput')!, { target: { value: '10' } })
     fireEvent.blur(document.getElementById('distanceInput')!)
@@ -66,9 +66,12 @@ describe('the shared controls on the calculator screen', () => {
     const reset = screen.getByRole('button', { name: 'Reset' })
     expect(reset).toHaveClass('mf-button', 'mf-button--ghost')
     expect(reset.querySelector('svg')).toHaveAttribute('aria-hidden', 'true')
-    fireEvent.mouseDown(reset)
-    fireEvent.mouseUp(reset)
+    fireEvent.click(screen.getByRole('radio', { name: 'Imperial' }))
+    fireEvent.click(screen.getByRole('radio', { name: 'Distance' }))
+    fireEvent.click(reset)
     expect(document.getElementById('distanceInput')).toHaveValue('')
+    expect(screen.getByRole('radio', { name: 'Imperial' })).toBeChecked()
+    expect(screen.getByRole('radio', { name: 'Distance' })).toBeChecked()
   })
 })
 
@@ -119,8 +122,7 @@ describe('the example on first open', () => {
   it('stays gone after Reset, on this visit and the next', async () => {
     const first = await mount()
     const reset = screen.getByRole('button', { name: 'Reset' })
-    fireEvent.mouseDown(reset)
-    fireEvent.mouseUp(reset)
+    fireEvent.click(reset)
     expect(value('timeInput')).toBe('')
     first.unmount()
     await mount()

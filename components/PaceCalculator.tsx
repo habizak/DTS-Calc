@@ -32,7 +32,6 @@ const TARGET_OPTIONS = [
 ] as const
 
 const DEBOUNCE_MS = 200
-const LONG_PRESS_MS = 500
 
 function readSaved(): string | null {
   try {
@@ -86,7 +85,6 @@ export default function PaceCalculator() {
   const stateRef = useRef(state)
   const lastAnn = useRef('')
   const computeTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
-  const pressTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const appRef = useRef<HTMLDivElement>(null)
 
   useViewportLock(appRef)
@@ -117,10 +115,7 @@ export default function PaceCalculator() {
     const loaded = openState(readSaved())
     stateRef.current = loaded
     setState(loaded)
-    return () => {
-      clearComputeTimer()
-      if (pressTimer.current) clearTimeout(pressTimer.current)
-    }
+    return clearComputeTimer
   }, [clearComputeTimer])
 
   const onEdit = (field: Field) => (event: ChangeEvent<HTMLInputElement>) => {
@@ -147,25 +142,6 @@ export default function PaceCalculator() {
     },
     onEnd: (field) => apply({ type: 'blur', field }),
   })
-
-  // Click clears the values; a long press (500 ms) does a factory reset. Same rules as before,
-  // including that a release after the long press also clears (harmless: the values are empty).
-  const startPress = () => {
-    if (pressTimer.current) clearTimeout(pressTimer.current)
-    pressTimer.current = setTimeout(() => apply({ type: 'factoryReset' }), LONG_PRESS_MS)
-  }
-  const cancelPress = () => {
-    if (pressTimer.current) {
-      clearTimeout(pressTimer.current)
-      pressTimer.current = null
-    }
-  }
-  const releasePress = () => {
-    if (pressTimer.current) {
-      cancelPress()
-      apply({ type: 'clear' })
-    }
-  }
 
   const view = deriveView(state)
   const fieldClass = (field: Field, name: string) =>
@@ -303,11 +279,10 @@ export default function PaceCalculator() {
                 variant="ghost"
                 size="m"
                 icon={<Icon name="reset" />}
-                onMouseDown={startPress}
-                onTouchStart={startPress}
-                onMouseUp={releasePress}
-                onTouchEnd={releasePress}
-                onMouseLeave={cancelPress}
+                onClick={() => {
+                  clearComputeTimer()
+                  apply({ type: 'clear' })
+                }}
               >
                 Reset
               </Button>

@@ -12,7 +12,7 @@
 - Slide to change: swipe (or drag) up or down on a number to step the part under your finger. Tapping opens no on-screen keyboard; a hardware keyboard still types
 - LocalStorage persistence for calculator state
 - Home-screen launch: JetBrains Mono and Silkscreen are self-hosted and a service worker serves one complete shell from its cache. After one online visit, a later launch works offline. A deploy is not mixed into the open that discovers it; the second launch after the deploy runs the new shell.
-- Reset: click clears values; long-press (≥500ms) factory resets
+- Reset: clears the values and nothing else; units and target stay
 - Mobile-first column (393px wide) that fills the screen height
 - Document scroll is locked. The header stays in the app column, and only an inner container scrolls, so iOS does not frost the header under the status bar
 - Accessible: ARIA labels, focus-visible, high-contrast support
