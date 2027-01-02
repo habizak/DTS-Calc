@@ -12,7 +12,7 @@
 - Every rule starts with its ID and tier: `[COL-2 must]`. Cite the ID in reviews, commits, PRs and findings
 - A sub-bullet without its own tag belongs to the rule above it. A table belongs to the rule above it
 - IDs never change. Never renumber or reuse one. A removed rule's ID is retired. A new rule takes the next free number in its prefix. Section numbers may change; IDs do not
-- Retired IDs: `NAV-2`
+- Retired IDs: `NAV-2`, `SEG-9`
 - Prefixes: `COL` colour · `TYP` type · `RAD` radius · `SPC` spacing · `LAY` layout · `BTN` button · `SEG` segmented control · `INP` input · `CRD` card · `LST` list item · `BDG` badge · `MOD` modal · `NAV` navigation · `ICN` icons · `A11Y` accessibility · `MOT` motion · `CPY` copy · `NAM` app naming · `AIC` app icons · `ARC` architecture
 
 ### Tiers
@@ -128,7 +128,7 @@ Read this before building any control. If no row fits, ask; do not write your ow
 | `Button` | An action with a text label: save, create, delete, submit (`BTN-4`). One `primary` per view (`BTN-1`) | Going to another page → a link (`<a>`) (`BTN-9`). Picking one of 2–5 options → `Segmented` (`SEG-1`). An icon with no label → `IconButton`, only for the icon-only list; any other icon needs a label or a caption (`BTN-5`) |
 | `IconButton` | An action shown by an icon alone, only for the icons in the icon-only list (`BTN-5`). A toggle is one button that swaps its icon and `aria-label` (`BTN-5`) | Any other icon → `Button` with `icon` and a label, or a caption (`BTN-4`, `BTN-5`). Two buttons for one on/off state → one toggle (`BTN-5`) |
 | `Segmented` | Picking exactly one of 2–5 short text options, all visible, applied at once (`SEG-1`, `SEG-3`). None selected is allowed (`SEG-6`) | On/off → a toggle button (`SEG-1`). More than 5 options → a select or list (`SEG-1`). Switching a whole screen or panel → tabs (`SEG-11`). Navigation → links in a `<nav>` (`SEG-1`, `BTN-9`, `NAV-5`) |
-| `TerminalStep` | A panel, bar, dialog, toast, row or cell appearing or leaving (`MOT-5`, `MOT-6`, `MOT-9`). Wrap each action inside in `TerminalStepAction` (`MOT-16`). `exit="out"` for permanent or large things, `exit="pop"` for small or transient ones (`MOT-8`, `MOT-9`) | Hover, press or colour change → no transition (`MOT-11`). Changing size or position → do not animate it (`MOT-12`). Your own keyframes → never (`MOT-8`) |
+| `TerminalStep` | A panel, bar, dialog, toast, row or cell appearing or leaving (`MOT-5`, `MOT-6`, `MOT-9`). Wrap each action inside in `TerminalStepAction` (`MOT-16`). `exit="out"` for permanent or large things, `exit="pop"` for small or transient ones (`MOT-8`, `MOT-9`) | Hover or colour change → no transition (`MOT-11`). Press → built into `Button` (`MOT-18`). Changing size → do not animate it (`MOT-12`). Your own keyframes → never (`MOT-8`) |
 | `Icon` | Drawing any icon from the MONOFORM set (`ICN-1`, `ICN-7`) | Logos and brand marks → their own file (`ICN-6`). A missing icon → ask for it to be added to the set (`ICN-2`) |
 
 ### Button
@@ -166,7 +166,7 @@ A button is **style × size × content**. Pick one of each.
 - [SEG-6 may] **None selected** is a valid state (presets whose value was typed instead)
 - [SEG-7 must] **Disabled:** opacity 0.4, no pointer cursor
 - [SEG-8 must] **Focus:** no indicator (`A11Y-4`)
-- [SEG-9 must] **Motion:** none. The selection snaps; no sliding highlight
+- [SEG-13 must] **Motion:** the highlight steps to the new segment (`MOT-20`), whether it was tapped, chosen with arrow keys or set by code. Built into `Segmented`
 - [SEG-10 must] **Build:** native radio inputs sharing one `name`, each inside a `<label>`, in a wrapper with `role="radiogroup"` and an accessible name (a visible label or `aria-label`). One tab stop, arrow keys move and select. Never `aria-pressed` buttons for this
 - [SEG-11 must] Switching a whole screen or panel is tabs, not this component
 - [SEG-12 must] In code: `Segmented` from `@monoform/ui` (`.monoform/ui/`), controlled (`value`, `onChange`), 2 to 5 options, `aria-label` or `aria-labelledby` required by the types. Do not write your own.
@@ -243,9 +243,9 @@ A button is **style × size × content**. Pick one of each.
 
 ## 6b. Motion
 
-[MOT-1 must] Stepped motion: every animation is a sequence of hard jumps, never a curve. One type, **Terminal Step**, with three configurations: **In** (appear), **Out** (leave: permanent or large things) and **Pop** (leave: small or transient things, called Terminal Pop).
+[MOT-1 must] Stepped motion: every animation is a sequence of hard jumps, never a curve, except while a finger presses or holds (`MOT-18`, `MOT-19`). For things that appear and leave there is one type, **Terminal Step**, with three configurations: **In** (appear), **Out** (leave: permanent or large things) and **Pop** (leave: small or transient things, called Terminal Pop).
 
-[MOT-2 must] **Terminal Step In** — how things appear. The decorative background layer grows through four stages (width 2 / 28 / 55 / 82 / 100%, height 6 / 25 / 50 / 78 / 100%), each one a hard jump (`steps(1, end)` between keyframes). Text and hit areas stay at their final size. Then the text appears in one step (at 200ms, 40ms long), then each action pops in (scale 0.5 → 1, 40ms, `steps(2, end)`, first at 220ms, second at 280ms). These sequence times are absolute and the same everywhere: they do not scale with the duration. A 1px outline at 50% shows while growing.
+[MOT-2 must] **Terminal Step In** — how things appear. The decorative background layer grows through four stages (width 2 / 28 / 55 / 82 / 100%, height 6 / 25 / 50 / 78 / 100%), each one a hard jump (`steps(1, end)` between keyframes). Text and hit areas stay at their final size. The text appears in one step as the layer finishes (at the duration: 130ms or 220ms), then each action pops in (scale 0.5 → 1, 40ms, `steps(2, end)`, the first starting at the duration, the second 20ms later). A 1px outline at 50% shows while growing.
 
 Terminal Step In and Out take two variables:
 - [MOT-3 must] **Direction** — where it grows from: `center`, `top`, `bottom`, `left`, `right`, `top-left`, `top-right`, `bottom-left` or `bottom-right` (sets `transform-origin` to 50% 50%, 50% 0, 50% 100%, 0 50%, 100% 50%, 0 0, 100% 0, 0 100%, 100% 100%). The command bar is `bottom`. Terminal Step Out shrinks back to the same point
@@ -257,12 +257,19 @@ Terminal Step In and Out take two variables:
 
 - [MOT-7 must] **Speed follows size:** `l` = 220ms for surfaces spanning the full width or height of the screen (command bar, Focus mode, bead ring); `s` = 130ms for everything else (cells, buttons, dialogs, panels, bars, rows)
 - [MOT-8 must] **In code:** `TerminalStep` and `TerminalStepAction` from `@monoform/ui` (props: `open`, `speed`, `direction`, `exit` = `out` or `pop`). Use them instead of writing keyframes
-- [MOT-16 must] **Wrap each action** inside a `TerminalStep` in `TerminalStepAction` (`order` 1 or 2), so it pops in after the text (`MOT-2`). An action left unwrapped still shows, with the text at 200ms, but skips the pop
+- [MOT-16 must] **Wrap each action** inside a `TerminalStep` in `TerminalStepAction` (`order` 1 or 2), so it pops in after the text (`MOT-2`). An action left unwrapped still shows, with the text, but skips the pop
 - [MOT-9 must] **Entrances play, exits depend on the thing:** permanent or large → Terminal Step Out, small or transient → Terminal Pop
 - [MOT-10 must] **Beads (ZKR-Countr):** 9° per count, stepped over `l` with `steps(3, end)`. No smooth rotation
-- [MOT-11 must] **No easing keywords.** `ease`, `ease-in`, `ease-out`, `ease-in-out` are banned. Hover, press and colour changes have no transition
+- [MOT-11 must] **No easing keywords and no curves of your own.** `ease`, `ease-in`, `ease-out`, `ease-in-out` are banned. The one curve is `var(--motion-curve)`, only for press and drag (`MOT-18`, `MOT-19`). Hover, colour and value changes have no transition
 - [MOT-12 must] **Animate only** `transform`, `clip-path`, `opacity`, `visibility`. Never width, height, margin, padding or position. Layout and hit targets are always at final size
 - [MOT-13 must] **A press or keystroke finishes an entrance at once**
+- [MOT-17 must] **Which motion.** What happens decides it, never what caused it: a finger, a pointer, a key or code all move the same way. Ask in this order; the first yes wins:
+  1. Is it only a new value in text or a number? → no motion, it changes at once
+  2. Is it a button being pressed, or an item held by a finger or pointer (and the items making room for it)? → smooth (`MOT-18`, `MOT-19`)
+  3. Anything else that moves → stepped, including a choice between options
+- [MOT-18 must] **Press:** a button reacts when the finger lands (finger, pointer, Space or Enter): it shrinks to `scale 0.97` over `--motion-press` (160ms) with `--motion-curve`, and secondary and ghost buttons also fill. It acts on lift (`click`), never on `pointerdown` or `touchstart`, and sliding away before lifting cancels. This holds for every button, counters included: an unintended action is worse than a late one. Built into `Button`; a disabled button does nothing
+- [MOT-19 must] **Drag and drop:** smooth while held, stepped once let go. The item stays under the exact point it was grabbed, with no jump to its centre, and follows with no animation; items making room move by `transform` over `--motion-drag` (200ms) with `--motion-curve`. On release it clicks into its place by `transform` in `steps(2, end)` over `s`, with no momentum or throw, and it can be caught again while it settles. Past either end of a list it follows with growing resistance, never more than 1.75rem, then clicks back. A move by key has no hold, so it is stepped (`MOT-20`)
+- [MOT-20 must] **Stepped travel:** something that stays on screen and moves but is not held (a selection highlight, rows closing a gap) moves by `transform` in `steps(3, end)` over `l`
 - [MOT-14 must] **Marquee:** the one continuous animation and the only place `linear` is allowed: `linear infinite alternate`, duration `max(6s, distance ÷ 25 + 4s)`. It pauses on hover, keyboard focus and tap (tap toggles)
 - [MOT-15 must] **Reduced motion:** everything off, straight to the resting state. The marquee slows to 3× its duration and is never turned off
 
@@ -330,7 +337,7 @@ Before outputting any UI, verify:
 - [ ] no gradients, no shadows or glows, no decorative elements (`COL-9`, `COL-10`, `COL-12`)
 - [ ] mobile-first layout (`LAY-1`)
 - [ ] accessible names, keyboard focus order, no focus indicator, 2.75rem tap targets (`A11Y-*`)
-- [ ] motion: stepped only, no easing keywords, Terminal Step In/Out or Terminal Pop, reduced motion handled (`MOT-*`)
+- [ ] motion: chosen by `MOT-17`, no easing keywords, Terminal Step In/Out or Terminal Pop, reduced motion handled (`MOT-*`)
 - [ ] icons come from the MONOFORM set at whole-pixel scale; no outside icons or text glyphs (`ICN-*`)
 - [ ] app icon: own ground, 12×12 pixel glyph, 10×10 favicon, manifest `background_color` matches; `node tools/check icons <app>` passes (`AIC-*`)
 - [ ] one job per screen (`LAY-2`)
